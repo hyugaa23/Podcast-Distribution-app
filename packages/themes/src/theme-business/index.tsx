@@ -3,7 +3,7 @@
 // KPI stats, bordered cards and table-like episode lists, report-style episode pages and a
 // floating, centred player dock.
 import type { Theme, EpisodeCardProps, EpisodePageProps, HomeProps, LayoutProps, PodcastCardProps, PodcastPageProps } from '../contract';
-import type { CategorySummary, Episode, HomeData, HomepageSection, HostRef, Podcast, Site } from '@podcast/types';
+import type { CategorySummary, Episode, HomeData, HomepageSection, HostRef, NavItem, Podcast, Site } from '@podcast/types';
 import {
   Artwork, Citations, DownloadLink, EpisodePlayButton, FAQ, KeyTopics, ListenOnButtons, NavToggle, Prose, SearchBox, ShareButtons,
   SocialLinks, SubscribeButton, TagList, Transcript, episodeHref, episodeLabel, formatDate, formatDuration, hostHref, plural, podcastHref,
@@ -66,7 +66,17 @@ function HostList({ hosts }: { hosts: HostRef[] }) {
 
 function Layout({ site, children }: LayoutProps) {
   const name = siteName(site);
-  const nav = navItems(site);
+  const isSaaS = site.tenant?.slug === 'podcastdistribution' || (site.primary_domain && site.primary_domain.includes('podcastdistribution')) || site.tenant?.name?.includes('Podcast Engine');
+  const nav: NavItem[] = isSaaS
+    ? [
+        { label: 'Features', href: '/#features', type: 'custom', enabled: true },
+        { label: 'Platforms', href: '/#platforms', type: 'custom', enabled: true },
+        { label: 'How It Works', href: '/#how-it-works', type: 'custom', enabled: true },
+        { label: 'Live Shows', href: '/#live-shows', type: 'custom', enabled: true },
+        { label: 'Pricing', href: '/#pricing', type: 'custom', enabled: true },
+        { label: 'FAQ', href: '/#faq', type: 'custom', enabled: true },
+      ]
+    : navItems(site);
   return (
     <div className="tb-shell">
       <header className="tb-header" data-nav>
@@ -92,7 +102,14 @@ function Layout({ site, children }: LayoutProps) {
           </nav>
           <div className="tb-header__actions">
             <SearchBox className="tb-search" placeholder="Search podcasts, episodes…" />
-            <a className="tb-btn tb-btn--primary tb-header__cta" href="/podcasts">Browse podcasts</a>
+            {isSaaS ? (
+              <>
+                <a className="tb-btn tb-btn--ghost" href="https://admin.podcastdistribution.net">Sign in</a>
+                <a className="tb-btn tb-btn--primary tb-header__cta" href="https://admin.podcastdistribution.net">Start free trial</a>
+              </>
+            ) : (
+              <a className="tb-btn tb-btn--primary tb-header__cta" href="/podcasts">Browse podcasts</a>
+            )}
           </div>
           <NavToggle className="tb-navtoggle" />
         </div>
@@ -409,7 +426,470 @@ function sectionSignature(s: HomepageSection, home: HomeData): string | null {
   return null;
 }
 
+/* ------------------------------------------------------------------ SaaS-Ready Experience */
+
+const DIRECTORY_PLATFORMS = [
+  { name: 'Spotify', status: 'LIVE', url: 'https://open.spotify.com/show/4lkTeSN7xieMwrJ1MKgJa9', color: '#1db954' },
+  { name: 'Amazon Music', status: 'LIVE', url: 'https://music.amazon.com/podcasts/16653a74-fe37-4b0e-9457-8d56aa910a02', color: '#00a8e1' },
+  { name: 'Podcast Addict', status: 'LIVE', url: 'https://podcastaddict.com/podcast/best-remodeling-company-in-new-braunfels-for-2026/7319858', color: '#f48420' },
+  { name: 'Pocket Casts', status: 'LIVE', url: 'https://pca.st/pf5aswua', color: '#f43e37' },
+  { name: 'Castbox', status: 'LIVE', url: 'https://castbox.fm/channel/id7460237', color: '#f55b23' },
+  { name: 'Deezer', status: 'LIVE', url: 'https://www.deezer.com/en/show/1003682752', color: '#a238ff' },
+  { name: 'Player FM', status: 'LIVE', url: 'https://player.fm/series/best-remodeling-company-in-new-braunfels-for-2026', color: '#c73834' },
+  { name: 'Podchaser', status: 'LIVE', url: 'https://www.podchaser.com/podcasts/best-remodeling-company-in-new-6647949', color: '#2ecc71' },
+  { name: 'Apple Podcasts', status: 'IN REVIEW', color: '#b150e2' },
+  { name: 'YouTube Music', status: 'VERIFYING', color: '#ff0000' },
+  { name: 'Listen Notes', status: 'SUBMITTED', color: '#245973' },
+  { name: 'Overcast', status: 'AUTO-SYNC', color: '#fc7e0f' },
+];
+
+function SaaSHero({ site, home }: HomeProps) {
+  const p = home.featured[0] ?? home.editors_picks[0] ?? home.popular[0] ?? home.new_podcasts[0];
+  const latest = p ? home.latest_episodes.find((e) => e.podcast_id === p.id) : undefined;
+  return (
+    <section className="tb-hero tb-saas-hero tb-band" aria-labelledby="tb-saas-title">
+      <div className="tb-saas-hero__top">
+        <span className="tb-saas-badge">
+          <span className="tb-pulse-dot" aria-hidden="true" />
+          MULTI-PLATFORM PODCAST DISTRIBUTION &amp; SYNDICATION
+        </span>
+        <h1 className="tb-saas-hero__title" id="tb-saas-title">
+          Distribute Everywhere.<br />
+          <span className="tb-hl">Publish in One Click.</span>
+        </h1>
+        <p className="tb-saas-hero__lead">
+          Stop wasting hours uploading episodes manually to a dozen dashboards. Publish once, and Podcast Engine automatically syncs your audio across Spotify, Apple Podcasts, Amazon Music, YouTube, and 10+ directories — complete with white-label custom domain websites and real-time listing health.
+        </p>
+        <div className="tb-saas-hero__actions">
+          <a className="tb-btn tb-btn--primary tb-btn--lg" href="https://admin.podcastdistribution.net">Start 14-day free trial</a>
+          <a className="tb-btn tb-btn--lg tb-btn--ghost-hero" href="#live-shows">Explore live shows ↓</a>
+        </div>
+        <ul className="tb-saas-trust" aria-label="Platform guarantees">
+          <li><span className="tb-trust-check">✓</span> 12 Platforms Synced</li>
+          <li><span className="tb-trust-check">✓</span> 100% RSS Health</li>
+          <li><span className="tb-trust-check">✓</span> Automated Custom Domain SSL</li>
+          <li><span className="tb-trust-check">✓</span> 100% Content Ownership (0% Cut)</li>
+        </ul>
+      </div>
+
+      <div className="tb-cockpit" aria-label="Distribution Manager Cockpit Preview">
+        <div className="tb-cockpit__bar">
+          <div className="tb-cockpit__dots" aria-hidden="true">
+            <span className="tb-dot tb-dot--red" />
+            <span className="tb-dot tb-dot--yellow" />
+            <span className="tb-dot tb-dot--green" />
+          </div>
+          <span className="tb-cockpit__url">podcastdistribution.net/admin/distribution · LIVE COCKPIT</span>
+          <span className="tb-cockpit__pill">
+            <span className="tb-pulse-dot" aria-hidden="true" /> 100% HEALTHY
+          </span>
+        </div>
+
+        <div className="tb-cockpit__body">
+          <div className="tb-cockpit__meta">
+            <div>
+              <p className="tb-kicker tb-kicker--sm">Active Show Syndicate</p>
+              <h3 className="tb-cockpit__showtitle">{p ? p.title : 'Best Remodeling Company in New Braunfels for 2026'}</h3>
+              <p className="tb-muted tb-small">{p ? p.author : 'Calderstone Research'} · 1 RSS Feed · 12 Active Targets</p>
+            </div>
+            {latest && (
+              <div className="tb-cockpit__player">
+                <EpisodePlayButton episode={latest} variant="pill" label="Play Episode Preview" className="tb-playpill" />
+              </div>
+            )}
+          </div>
+
+          <div className="tb-cockpit__matrix">
+            {DIRECTORY_PLATFORMS.map((d) => (
+              <div key={d.name} className="tb-matrix-cell">
+                <div className="tb-matrix-cell__head">
+                  <span className="tb-matrix-cell__dot" style={{ background: d.color }} aria-hidden="true" />
+                  <strong>{d.name}</strong>
+                </div>
+                <div className="tb-matrix-cell__foot">
+                  <span className={`tb-status-tag tb-status-tag--${d.status.toLowerCase().replace(/\s+/g, '-')}`}>
+                    ● {d.status}
+                  </span>
+                  {d.url ? (
+                    <a href={d.url} target="_blank" rel="noopener noreferrer" className="tb-matrix-cell__link" title={`View show on ${d.name}`}>
+                      View listing ↗
+                    </a>
+                  ) : (
+                    <span className="tb-matrix-cell__muted">Auto-Sync</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="tb-cockpit__feedbar">
+            <span className="tb-feedbar__label">CANONICAL RSS FEED</span>
+            <code className="tb-feedbar__url">https://podcastdistribution.net/feed/best-remodeling-company-new-braunfels-2026.xml</code>
+            <span className="tb-feedbar__tag">XML 2.0 &amp; Apple Podcasts Validated</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PlatformMarquee() {
+  return (
+    <section className="tb-section tb-platforms-section" id="platforms" aria-labelledby="tb-plat-head">
+      <div className="tb-section-center">
+        <p className="tb-kicker">GLOBAL DISTRIBUTION NETWORK</p>
+        <h2 className="tb-h2" id="tb-plat-head">Broadcast to Every Major Podcast App</h2>
+        <p className="tb-section-lead">Publish your episode once. Our automated syndication engine instantly delivers your RSS feed and enclosure audio to listeners everywhere.</p>
+      </div>
+
+      <div className="tb-platform-grid">
+        {DIRECTORY_PLATFORMS.map((d) => (
+          <div key={d.name} className="tb-platform-card">
+            <span className="tb-platform-card__dot" style={{ background: d.color }} aria-hidden="true" />
+            <div className="tb-platform-card__info">
+              <strong>{d.name}</strong>
+              <small>Automated Feed Delivery</small>
+            </div>
+            <span className={`tb-status-tag tb-status-tag--${d.status.toLowerCase().replace(/\s+/g, '-')}`}>
+              {d.status}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function BentoFeatures() {
+  return (
+    <section className="tb-section tb-bento-section" id="features" aria-labelledby="tb-bento-head">
+      <div className="tb-section-center">
+        <p className="tb-kicker">CORE CAPABILITIES</p>
+        <h2 className="tb-h2" id="tb-bento-head">Engineered for Podcasters, Networks &amp; Agencies</h2>
+        <p className="tb-section-lead">Everything you need to publish episodes, distribute to global audio networks, and operate professional branded show websites.</p>
+      </div>
+
+      <div className="tb-bento-grid">
+        <div className="tb-bento-card tb-bento-card--wide">
+          <div className="tb-bento-card__badge">FEATURE 01</div>
+          <h3 className="tb-bento-card__title">1-Click Multi-Directory Syndication</h3>
+          <p className="tb-bento-card__desc">
+            Bulletproof RSS feed generation fully compliant with Apple Podcasts, Spotify, and Podcasting 2.0 namespace standards. Push instant refresh signals to directories as soon as an episode is published.
+          </p>
+          <div className="tb-bento-feature-pills">
+            <span>✓ Apple Podcasts RSS</span>
+            <span>✓ Spotify Passthrough</span>
+            <span>✓ Instant WebSub Pings</span>
+            <span>✓ Byte-Range Audio Streaming</span>
+          </div>
+        </div>
+
+        <div className="tb-bento-card">
+          <div className="tb-bento-card__badge">FEATURE 02</div>
+          <h3 className="tb-bento-card__title">White-Label Show Websites</h3>
+          <p className="tb-bento-card__desc">
+            Turn each podcast into an SEO-optimized standalone web portal on your own custom domain with automated zero-touch SSL via Caddy.
+          </p>
+          <div className="tb-bento-feature-pills">
+            <span>✓ Free Auto-SSL</span>
+            <span>✓ Custom Domains</span>
+            <span>✓ 10 Visual Themes</span>
+          </div>
+        </div>
+
+        <div className="tb-bento-card">
+          <div className="tb-bento-card__badge">FEATURE 03</div>
+          <h3 className="tb-bento-card__title">Centralized Distribution Monitor</h3>
+          <p className="tb-bento-card__desc">
+            Track verification tokens, approval milestones, and direct public listing links across all 12 directories from one single cockpit.
+          </p>
+          <div className="tb-bento-feature-pills">
+            <span>✓ Live Link Tracker</span>
+            <span>✓ Token Verification</span>
+            <span>✓ Error Auditing</span>
+          </div>
+        </div>
+
+        <div className="tb-bento-card">
+          <div className="tb-bento-card__badge">FEATURE 04</div>
+          <h3 className="tb-bento-card__title">IAB-Compliant Audience Analytics</h3>
+          <p className="tb-bento-card__desc">
+            Real-time listener metrics, stream counts, completion rates, and geographic reach without tracking or compromising listener privacy.
+          </p>
+          <div className="tb-bento-feature-pills">
+            <span>✓ Geo Heatmaps</span>
+            <span>✓ App Breakdowns</span>
+            <span>✓ Privacy-First</span>
+          </div>
+        </div>
+
+        <div className="tb-bento-card tb-bento-card--wide">
+          <div className="tb-bento-card__badge">FEATURE 05</div>
+          <h3 className="tb-bento-card__title">AI-Ready Show Notes &amp; Automated Transcripts</h3>
+          <p className="tb-bento-card__desc">
+            Generate clean, searchable episode transcripts, key takeaways, SEO meta tags, and structured show notes so your content ranks higher on Google and podcast search engines.
+          </p>
+          <div className="tb-bento-feature-pills">
+            <span>✓ Searchable Transcripts</span>
+            <span>✓ Key Takeaways Extraction</span>
+            <span>✓ Episode Schema Markup</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WorkflowSteps() {
+  const steps = [
+    { n: '01', title: 'Upload & Author', desc: 'Upload lossless audio (MP3/WAV). Add show notes, tags, chapter markers, and episode artwork in seconds.' },
+    { n: '02', title: 'One-Click Syndication', desc: 'Podcast Engine builds your standard-compliant RSS feed, validates enclosures, and syncs across 12+ audio directories.' },
+    { n: '03', title: 'Scale, Track & Monetize', desc: 'Monitor stream counts, custom domain visitors, and live directory listings from a unified control dashboard.' },
+  ];
+  return (
+    <section className="tb-section tb-workflow-section" id="how-it-works" aria-labelledby="tb-flow-head">
+      <div className="tb-section-center">
+        <p className="tb-kicker">SIMPLE 3-STEP PROCESS</p>
+        <h2 className="tb-h2" id="tb-flow-head">How Podcast Engine Works</h2>
+        <p className="tb-section-lead">From raw recording to millions of potential listeners across every audio platform.</p>
+      </div>
+
+      <div className="tb-workflow-grid">
+        {steps.map((st) => (
+          <div key={st.n} className="tb-workflow-card">
+            <span className="tb-workflow-num" aria-hidden="true">{st.n}</span>
+            <h3 className="tb-workflow-title">{st.title}</h3>
+            <p className="tb-workflow-desc">{st.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function LiveShowsShowcase({ home }: { home: HomeData }) {
+  const shows = (home.featured.length ? home.featured : home.popular).slice(0, 4);
+  const eps = home.latest_episodes.slice(0, 4);
+  return (
+    <section className="tb-section tb-shows-showcase" id="live-shows" aria-labelledby="tb-shows-head">
+      <div className="tb-sechead">
+        <div>
+          <p className="tb-kicker">LIVE ON THE PLATFORM</p>
+          <h2 className="tb-h2" id="tb-shows-head">Shows Powered by Podcast Engine</h2>
+          <p className="tb-sechead__sub">Explore real podcasts currently hosted and distributed across global audio networks by our engine.</p>
+        </div>
+        <a className="tb-textlink" href="/podcasts">Browse all shows <Arrow /></a>
+      </div>
+
+      {shows.length > 0 && <PodcastGrid podcasts={shows} />}
+      {eps.length > 0 && (
+        <div style={{ marginTop: 28 }}>
+          <h3 className="tb-h3">Latest Broadcast Episodes</h3>
+          <EpisodeTable episodes={eps} showPodcast caption="Latest Broadcast Episodes" />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PricingTable() {
+  const plans = [
+    {
+      name: 'Starter', price: '$19', period: '/month', badge: '',
+      desc: 'Perfect for solo creators, emerging podcasters, and new independent shows.',
+      cta: 'Get Started Free', href: 'https://admin.podcastdistribution.net', primary: false,
+      features: [
+        '1 Podcast Show',
+        'Unlimited Episodes & Audio Storage',
+        '12 Directory Syndication',
+        'Standard Compliant RSS Feed',
+        'Basic Stream & Download Stats',
+        'Standard Web Player Widget',
+        'Community & Email Support',
+      ],
+    },
+    {
+      name: 'Growth / Pro', price: '$49', period: '/month', badge: 'MOST POPULAR',
+      desc: 'For professional podcasters, businesses, and growing shows needing custom domains.',
+      cta: 'Start 14-Day Free Trial', href: 'https://admin.podcastdistribution.net', primary: true,
+      features: [
+        '5 Podcast Shows Included',
+        'Unlimited Episodes & Audio Storage',
+        '12 Directory Syndication with Live Tracker',
+        'Custom Domains with Automatic Free SSL',
+        '100% White-Label Show Website & Player',
+        'Automated RSS Health Validator & Monitoring',
+        'Searchable Transcripts & AI Show Notes',
+        'Advanced IAB & Geographic Analytics',
+        '3 Team Collaborators',
+        'Priority 24h Support',
+      ],
+    },
+    {
+      name: 'Enterprise / Network', price: '$149', period: '/month', badge: 'FOR AGENCIES',
+      desc: 'Built for podcast networks, media publishers, and agencies managing client shows.',
+      cta: 'Contact Sales', href: 'https://admin.podcastdistribution.net', primary: false,
+      features: [
+        'Unlimited Podcast Shows',
+        'Unlimited Episodes & Bandwidth',
+        'Multi-Tenant Team RBAC (Roles & Permissions)',
+        'Full Agency White-Labeling & Reseller Ready',
+        'Dedicated IP & High-Priority Feed Queue',
+        'REST API & Webhooks Access',
+        'Automated 301 Redirect Migrations',
+        'Dedicated Account Manager & 99.99% SLA',
+      ],
+    },
+  ];
+
+  return (
+    <section className="tb-section tb-pricing-section" id="pricing" aria-labelledby="tb-pricing-head">
+      <div className="tb-section-center">
+        <p className="tb-kicker">TRANSPARENT SAAS PRICING</p>
+        <h2 className="tb-h2" id="tb-pricing-head">Simple, Predictable Plans for Every Creator</h2>
+        <p className="tb-section-lead">Start free with our 14-day trial. No credit card required. Cancel or upgrade anytime.</p>
+        <div className="tb-pricing-pill">
+          <span>Monthly Billing</span>
+          <span className="tb-pricing-discount">Yearly: 2 Months Free (Save 20%)</span>
+        </div>
+      </div>
+
+      <div className="tb-pricing-grid">
+        {plans.map((pl) => (
+          <div key={pl.name} className={`tb-pricing-card ${pl.primary ? 'tb-pricing-card--popular' : ''}`}>
+            {pl.badge && <span className="tb-pricing-badge">{pl.badge}</span>}
+            <h3 className="tb-pricing-title">{pl.name}</h3>
+            <p className="tb-pricing-desc">{pl.desc}</p>
+            <div className="tb-pricing-rate">
+              <span className="tb-pricing-num">{pl.price}</span>
+              <span className="tb-pricing-period">{pl.period}</span>
+            </div>
+            <a className={`tb-btn ${pl.primary ? 'tb-btn--primary' : ''} tb-btn--lg tb-pricing-cta`} href={pl.href}>
+              {pl.cta}
+            </a>
+            <ul className="tb-pricing-features" aria-label={`${pl.name} plan features`}>
+              {pl.features.map((f) => (
+                <li key={f}><span className="tb-trust-check" aria-hidden="true">✓</span> {f}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PlatformMetrics() {
+  const metrics = [
+    { n: '99.99%', l: 'RSS Feed Uptime', sub: 'Redundant Caddy & CDN edge' },
+    { n: '12+', l: 'Major Audio Platforms', sub: 'Spotify, Apple, Amazon & more' },
+    { n: '0%', l: 'Revenue Cut', sub: 'Keep 100% of your sponsorships' },
+    { n: '< 30s', l: 'Feed Propagation', sub: 'Instant WebSub delivery' },
+  ];
+  return (
+    <section className="tb-section tb-metrics-section" aria-label="Platform Reliability Metrics">
+      <div className="tb-metrics-grid">
+        {metrics.map((m) => (
+          <div key={m.l} className="tb-metric-card">
+            <span className="tb-metric-num">{m.n}</span>
+            <strong className="tb-metric-label">{m.l}</strong>
+            <small className="tb-muted">{m.sub}</small>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FAQSection() {
+  const faqs = [
+    {
+      q: 'How fast do my podcast episodes appear on Spotify and Apple Podcasts?',
+      a: 'As soon as you publish an episode in Podcast Engine, your RSS feed updates immediately with standard enclosures. Spotify typically updates within 15 to 45 minutes via automated polling. Apple Podcasts usually reflects new episodes within 30 to 60 minutes.',
+    },
+    {
+      q: 'Can I transfer an existing podcast from another host without losing subscribers?',
+      a: 'Yes, seamlessly. Simply import your existing RSS feed into Podcast Engine, and set a standard 301 redirect on your old host. All your subscribers, historical reviews, and ratings on Apple Podcasts, Spotify, and other directories remain 100% intact.',
+    },
+    {
+      q: 'Do you take any cut of my podcast sponsorships, ads, or listener donations?',
+      a: 'Zero percent. Podcast Engine is an infrastructure and distribution SaaS. You maintain 100% ownership of your audio intellectual property, listener relationships, and advertising revenue.',
+    },
+    {
+      q: 'How do custom domains and SSL certificates work?',
+      a: 'You can connect any domain you own (e.g., yourpodcast.com) via a simple CNAME or A record. Our built-in automated TLS engine provisions and renews SSL certificates on-demand with zero manual configuration.',
+    },
+    {
+      q: 'Can I manage multiple distinct podcast shows under one account?',
+      a: 'Yes! The Growth / Pro plan supports up to 5 distinct podcast shows with their own feeds and domains, and the Enterprise plan supports unlimited shows with role-based team access.',
+    },
+  ];
+  return (
+    <section className="tb-section tb-faq-section" id="faq" aria-labelledby="tb-faq-head">
+      <div className="tb-section-center">
+        <p className="tb-kicker">FREQUENTLY ASKED QUESTIONS</p>
+        <h2 className="tb-h2" id="tb-faq-head">Everything You Need to Know</h2>
+        <p className="tb-section-lead">Got questions about podcast distribution, RSS feeds, or migrating your existing show?</p>
+      </div>
+
+      <div className="tb-faq-container">
+        {faqs.map((f, i) => (
+          <details key={f.q} className="tb-faq-item" open={i === 0}>
+            <summary className="tb-faq-question">{f.q}</summary>
+            <p className="tb-faq-answer">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function FinalCTABanner() {
+  return (
+    <section className="tb-section tb-saas-banner" aria-labelledby="tb-banner-title">
+      <div className="tb-saas-banner__inner">
+        <h2 className="tb-saas-banner__title" id="tb-banner-title">
+          Ready to broadcast your podcast to millions across every audio app?
+        </h2>
+        <p className="tb-saas-banner__lead">
+          Join hundreds of creators and audio networks who publish once and distribute everywhere with Podcast Engine. Start your 14-day free trial today.
+        </p>
+        <div className="tb-saas-banner__actions">
+          <a className="tb-btn tb-btn--primary tb-btn--lg" href="https://admin.podcastdistribution.net">
+            Start your free trial now →
+          </a>
+          <a className="tb-btn tb-btn--invert tb-btn--lg" href="https://admin.podcastdistribution.net">
+            Sign in to dashboard
+          </a>
+        </div>
+        <p className="tb-saas-banner__sub">No credit card required · Instant setup in under 2 minutes · Cancel anytime</p>
+      </div>
+    </section>
+  );
+}
+
+function SaaSHome(props: HomeProps) {
+  return (
+    <div className="tb-saas-home">
+      <SaaSHero {...props} />
+      <PlatformMarquee />
+      <BentoFeatures />
+      <WorkflowSteps />
+      <LiveShowsShowcase {...props} />
+      <PricingTable />
+      <PlatformMetrics />
+      <FAQSection />
+      <FinalCTABanner />
+    </div>
+  );
+}
+
 function Home(props: HomeProps) {
+  const isSaaS = props.site.tenant?.slug === 'podcastdistribution' || (props.site.primary_domain && props.site.primary_domain.includes('podcastdistribution')) || props.site.tenant?.name?.includes('Podcast Engine');
+  if (isSaaS) {
+    return <SaaSHome {...props} />;
+  }
+
   const seen = new Set<string>();
   const sections = enabledSections(props.site).filter((s) => {
     const sig = sectionSignature(s, props.home);

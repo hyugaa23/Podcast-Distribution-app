@@ -514,3 +514,141 @@
 /* CTA section — breathing glow animation */
 @keyframes tb-ctaGlow { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
 .t-business .tb-cta::before { animation: tb-ctaGlow 4s ease-in-out infinite; }
+
+/* ------------------------------------------------------------------ SaaS-Ready Styles */
+.t-business .tb-btn--ghost { background: transparent; border-color: var(--tb-line-strong); color: var(--c-text); }
+.t-business .tb-btn--ghost:hover { background: color-mix(in srgb, var(--c-text) 5%, transparent); border-color: var(--c-primary); color: var(--c-primary); }
+.t-business .tb-btn--ghost-hero { background: rgba(255,255,255,.07); color: #fff; border: 1px solid rgba(255,255,255,.2); box-shadow: none; }
+.t-business .tb-btn--ghost-hero:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.4); color: #fff; }
+
+@keyframes tb-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.85); } }
+.t-business .tb-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; display: inline-block; animation: tb-pulse 2s infinite; }
+
+.t-business .tb-saas-hero { padding: 80px 0 64px; }
+.t-business .tb-saas-hero__top { text-align: center; max-width: 860px; margin: 0 auto 52px; display: flex; flex-direction: column; align-items: center; }
+.t-business .tb-saas-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: rgba(37,99,235,.15); border: 1px solid rgba(59,130,246,.35); font-size: .78rem; font-weight: 750; color: #93c5fd; letter-spacing: .08em; margin-bottom: 22px; text-transform: uppercase; }
+.t-business .tb-saas-hero__title { font-family: var(--font-heading); font-size: clamp(2.5rem, 5.2vw, 4.1rem); font-weight: 800; line-height: 1.08; letter-spacing: -.035em; color: #fff; margin: 0 0 20px; }
+.t-business .tb-saas-hero__lead { font-size: 1.16rem; line-height: 1.65; color: rgba(255,255,255,.78); margin: 0 0 32px; max-width: 66ch; }
+.t-business .tb-saas-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 28px; }
+.t-business .tb-saas-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; list-style: none; margin: 0; padding: 0; font-size: .88rem; color: rgba(255,255,255,.72); }
+.t-business .tb-trust-check { color: #10b981; font-weight: 800; margin-right: 4px; }
+
+/* Desktop Cockpit Preview */
+.t-business .tb-cockpit { background: #0b1120; border: 1px solid rgba(255,255,255,.12); border-radius: calc(var(--radius) * 1.5); box-shadow: 0 30px 70px -15px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.05); overflow: hidden; margin-top: 10px; text-align: left; }
+.t-business .tb-cockpit__bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #070d1a; border-bottom: 1px solid rgba(255,255,255,.08); font-size: .8rem; color: rgba(255,255,255,.5); font-family: monospace; }
+.t-business .tb-cockpit__dots { display: flex; gap: 6px; }
+.t-business .tb-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.t-business .tb-dot--red { background: #ef4444; }
+.t-business .tb-dot--yellow { background: #f59e0b; }
+.t-business .tb-dot--green { background: #10b981; }
+.t-business .tb-cockpit__url { color: rgba(255,255,255,.7); font-size: .78rem; letter-spacing: .02em; }
+.t-business .tb-cockpit__pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.25); color: #10b981; font-size: .75rem; font-weight: 700; }
+
+.t-business .tb-cockpit__body { padding: 24px; display: grid; gap: 20px; }
+.t-business .tb-cockpit__meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.t-business .tb-cockpit__showtitle { color: #fff; font-size: 1.25rem; font-weight: 700; margin: 4px 0 2px; }
+.t-business .tb-cockpit__matrix { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.t-business .tb-matrix-cell { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 10px 12px; transition: border-color .15s, background .15s; }
+.t-business .tb-matrix-cell:hover { border-color: rgba(37,99,235,.5); background: rgba(255,255,255,.06); }
+.t-business .tb-matrix-cell__head { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: #fff; margin-bottom: 6px; }
+.t-business .tb-matrix-cell__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.t-business .tb-matrix-cell__foot { display: flex; justify-content: space-between; align-items: center; font-size: .76rem; }
+.t-business .tb-matrix-cell__link { color: #60a5fa; font-weight: 600; text-decoration: none; }
+.t-business .tb-matrix-cell__link:hover { text-decoration: underline; }
+.t-business .tb-matrix-cell__muted { color: rgba(255,255,255,.4); }
+
+.t-business .tb-status-tag { font-weight: 700; font-size: .72rem; letter-spacing: .04em; }
+.t-business .tb-status-tag--live { color: #10b981; }
+.t-business .tb-status-tag--in-review, .t-business .tb-status-tag--submitted { color: #f59e0b; }
+.t-business .tb-status-tag--verifying { color: #38bdf8; }
+.t-business .tb-status-tag--auto-sync { color: #a78bfa; }
+
+.t-business .tb-cockpit__feedbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.06); border-radius: 8px; font-size: .82rem; }
+.t-business .tb-feedbar__label { color: #60a5fa; font-weight: 700; font-size: .74rem; letter-spacing: .06em; }
+.t-business .tb-feedbar__url { font-family: monospace; color: rgba(255,255,255,.85); flex: 1; min-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-business .tb-feedbar__tag { background: rgba(16,185,129,.12); color: #10b981; border: 1px solid rgba(16,185,129,.25); border-radius: 4px; padding: 2px 8px; font-weight: 600; font-size: .74rem; }
+
+/* Sections standard center */
+.t-business .tb-section-center { text-align: center; max-width: 720px; margin: 0 auto 40px; }
+.t-business .tb-section-lead { font-size: 1.06rem; color: var(--c-muted); line-height: 1.6; margin-top: 8px; }
+
+/* Platforms Network */
+.t-business .tb-platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.t-business .tb-platform-card { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid var(--tb-line); border-radius: var(--radius); background: var(--c-bg); transition: transform .18s, box-shadow .18s, border-color .18s; }
+.t-business .tb-platform-card:hover { transform: translateY(-2px); box-shadow: var(--tb-shadow); border-color: var(--tb-line-strong); }
+.t-business .tb-platform-card__dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.t-business .tb-platform-card__info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.t-business .tb-platform-card__info strong { font-size: .95rem; font-weight: 650; }
+.t-business .tb-platform-card__info small { font-size: .78rem; color: var(--c-muted); }
+
+/* Bento Features */
+.t-business .tb-bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.t-business .tb-bento-card { grid-column: span 6; background: var(--c-bg); border: 1px solid var(--tb-line); border-radius: calc(var(--radius) * 1.5); padding: 32px; display: flex; flex-direction: column; gap: 12px; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.t-business .tb-bento-card--wide { grid-column: span 12; }
+.t-business .tb-bento-card:hover { transform: translateY(-2px); box-shadow: var(--tb-shadow-lg); border-color: color-mix(in srgb, var(--c-primary) 35%, transparent); }
+.t-business .tb-bento-card__badge { font-size: .72rem; font-weight: 800; letter-spacing: .08em; color: var(--c-primary); text-transform: uppercase; }
+.t-business .tb-bento-card__title { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; margin: 0; }
+.t-business .tb-bento-card__desc { color: var(--c-muted); font-size: .96rem; line-height: 1.6; margin: 0; }
+.t-business .tb-bento-feature-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 16px; }
+.t-business .tb-bento-feature-pills span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: color-mix(in srgb, var(--c-primary) 8%, var(--c-bg)); border: 1px solid color-mix(in srgb, var(--c-primary) 20%, transparent); border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--c-primary); }
+
+/* Workflow */
+.t-business .tb-workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.t-business .tb-workflow-card { background: var(--c-bg); border: 1px solid var(--tb-line); border-radius: calc(var(--radius) * 1.25); padding: 32px 28px; position: relative; display: flex; flex-direction: column; gap: 10px; transition: transform .18s, box-shadow .18s; }
+.t-business .tb-workflow-card:hover { transform: translateY(-2px); box-shadow: var(--tb-shadow); border-color: var(--tb-line-strong); }
+.t-business .tb-workflow-num { font-family: var(--font-heading); font-size: 2.2rem; font-weight: 900; color: color-mix(in srgb, var(--c-primary) 30%, transparent); line-height: 1; }
+.t-business .tb-workflow-title { font-family: var(--font-heading); font-size: 1.18rem; font-weight: 700; margin: 0; }
+.t-business .tb-workflow-desc { color: var(--c-muted); font-size: .92rem; line-height: 1.6; margin: 0; }
+
+/* Pricing */
+.t-business .tb-pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; margin-top: 24px; }
+.t-business .tb-pricing-card { background: var(--c-bg); border: 1px solid var(--tb-line); border-radius: calc(var(--radius) * 1.5); padding: 36px 30px; display: flex; flex-direction: column; position: relative; transition: transform .18s, box-shadow .18s; }
+.t-business .tb-pricing-card--popular { border: 2px solid var(--c-primary); box-shadow: 0 12px 36px -10px color-mix(in srgb, var(--c-primary) 35%, transparent); transform: translateY(-4px); }
+.t-business .tb-pricing-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--c-primary); color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .08em; padding: 4px 14px; border-radius: 999px; white-space: nowrap; }
+.t-business .tb-pricing-title { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 750; margin: 0 0 6px; }
+.t-business .tb-pricing-desc { color: var(--c-muted); font-size: .88rem; margin: 0; line-height: 1.5; }
+.t-business .tb-pricing-rate { margin: 18px 0; display: flex; align-items: baseline; gap: 4px; }
+.t-business .tb-pricing-num { font-family: var(--font-heading); font-size: 3rem; font-weight: 850; letter-spacing: -.04em; }
+.t-business .tb-pricing-period { color: var(--c-muted); font-size: .92rem; font-weight: 500; }
+.t-business .tb-pricing-cta { width: 100%; margin-bottom: 24px; }
+.t-business .tb-pricing-features { list-style: none; margin: 0; padding: 20px 0 0; border-top: 1px solid var(--tb-line); display: grid; gap: 10px; font-size: .88rem; color: var(--c-text); }
+.t-business .tb-pricing-pill { display: inline-flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--c-primary) 10%, var(--c-bg)); border: 1px solid color-mix(in srgb, var(--c-primary) 22%, transparent); padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; margin-top: 16px; }
+.t-business .tb-pricing-discount { background: var(--c-primary); color: #fff; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+
+/* Metrics */
+.t-business .tb-metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; background: var(--tb-tint); border: 1px solid var(--tb-line); border-radius: calc(var(--radius) * 1.5); padding: 32px; text-align: center; }
+.t-business .tb-metric-num { display: block; font-family: var(--font-heading); font-size: 2.2rem; font-weight: 850; color: var(--c-primary); letter-spacing: -.03em; margin-bottom: 4px; }
+.t-business .tb-metric-label { display: block; font-size: .95rem; margin-bottom: 2px; }
+
+/* FAQ */
+.t-business .tb-faq-container { max-width: 800px; margin: 0 auto; display: grid; gap: 12px; }
+.t-business .tb-faq-item { background: var(--c-bg); border: 1px solid var(--tb-line); border-radius: var(--radius); padding: 18px 22px; transition: border-color .15s; }
+.t-business .tb-faq-item[open] { border-color: var(--c-primary); }
+.t-business .tb-faq-question { font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.t-business .tb-faq-question::-webkit-details-marker { display: none; }
+.t-business .tb-faq-question::after { content: '+'; font-size: 1.4rem; font-weight: 400; color: var(--c-primary); }
+.t-business .tb-faq-item[open] .tb-faq-question::after { content: '−'; }
+.t-business .tb-faq-answer { margin: 12px 0 0; color: var(--c-muted); line-height: 1.6; font-size: .94rem; }
+
+/* Final Banner */
+.t-business .tb-saas-banner { background: linear-gradient(135deg, #090d16 0%, #172554 50%, #1e3a8a 100%); color: #fff; border-radius: calc(var(--radius) * 1.5); padding: 64px 32px; text-align: center; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 20px 50px -10px rgba(0,0,0,.4); margin-bottom: 64px; }
+.t-business .tb-saas-banner__inner { max-width: 780px; margin: 0 auto; }
+.t-business .tb-saas-banner__title { font-family: var(--font-heading); font-size: clamp(1.8rem, 3.8vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; margin: 0 0 16px; line-height: 1.2; }
+.t-business .tb-saas-banner__lead { font-size: 1.12rem; color: rgba(255,255,255,.8); line-height: 1.6; margin: 0 0 32px; }
+.t-business .tb-saas-banner__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 20px; }
+.t-business .tb-saas-banner__sub { font-size: .85rem; color: rgba(255,255,255,.6); margin: 0; }
+
+@media (max-width: 1024px) {
+  .t-business .tb-workflow-grid, .t-business .tb-pricing-grid { grid-template-columns: 1fr; }
+  .t-business .tb-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .t-business .tb-bento-card { grid-column: span 12; }
+  .t-business .tb-pricing-card--popular { transform: none; }
+}
+@media (max-width: 640px) {
+  .t-business .tb-saas-hero { padding: 48px 0 36px; }
+  .t-business .tb-saas-hero__actions, .t-business .tb-saas-banner__actions { flex-direction: column; width: 100%; }
+  .t-business .tb-saas-hero__actions .tb-btn, .t-business .tb-saas-banner__actions .tb-btn { width: 100%; }
+  .t-business .tb-metrics-grid { grid-template-columns: 1fr; }
+  .t-business .tb-cockpit__body { padding: 16px; }
+  .t-business .tb-cockpit__matrix { grid-template-columns: 1fr 1fr; }
+}
