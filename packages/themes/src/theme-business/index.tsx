@@ -82,14 +82,21 @@ function Layout({ site, children }: LayoutProps) {
       <header className="tb-header" data-nav>
         <div className="tb-header__inner">
           <a href="/" className="tb-brand" aria-label={`${name} home`}>
-            {site.branding.icon_url
+            {site.branding.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={site.branding.icon_url} alt="" className="tb-brand__icon" />
-              : <span className="tb-brand__mark" aria-hidden="true">{name.slice(0, 1)}</span>}
-            {site.branding.logo_url
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={site.branding.logo_url} alt={name} className="tb-brand__logo" />
-              : <span className="tb-brand__name">{name}</span>}
+              <img src={site.branding.logo_url} alt={name} className="tb-brand__logo" />
+            ) : site.branding.icon_url ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={site.branding.icon_url} alt="" className="tb-brand__icon" />
+                <span className="tb-brand__name">{name}</span>
+              </>
+            ) : (
+              <>
+                <span className="tb-brand__mark" aria-hidden="true">{name.slice(0, 1)}</span>
+                <span className="tb-brand__name">{name}</span>
+              </>
+            )}
           </a>
           <nav aria-label="Main" className="tb-nav">
             <ul>
@@ -101,14 +108,16 @@ function Layout({ site, children }: LayoutProps) {
             </ul>
           </nav>
           <div className="tb-header__actions">
-            <SearchBox className="tb-search" placeholder="Search podcasts, episodes…" />
             {isSaaS ? (
               <>
-                <a className="tb-btn tb-btn--ghost" href="https://admin.podcastdistribution.net">Sign in</a>
-                <a className="tb-btn tb-btn--primary tb-header__cta" href="https://admin.podcastdistribution.net">Start free trial</a>
+                <a className="tb-btn tb-btn--sm tb-btn--ghost" href="https://admin.podcastdistribution.net">Sign in</a>
+                <a className="tb-btn tb-btn--sm tb-btn--primary tb-header__cta" href="https://admin.podcastdistribution.net">Start free trial</a>
               </>
             ) : (
-              <a className="tb-btn tb-btn--primary tb-header__cta" href="/podcasts">Browse podcasts</a>
+              <>
+                <SearchBox className="tb-search" placeholder="Search podcasts, episodes…" />
+                <a className="tb-btn tb-btn--primary tb-header__cta" href="/podcasts">Browse podcasts</a>
+              </>
             )}
           </div>
           <NavToggle className="tb-navtoggle" />

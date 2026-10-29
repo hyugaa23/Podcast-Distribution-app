@@ -52,19 +52,22 @@
 
 /* ------------------------------------------------------------------ Header */
 .t-business .tb-header { position: sticky; top: 0; z-index: 40; background: var(--c-bg); border-bottom: 1px solid var(--tb-line); }
-.t-business .tb-header__inner { width: min(var(--tb-w), 100% - 32px); margin-inline: auto; min-height: 80px; display: flex; align-items: center; gap: 24px; padding: 8px 0; }
-.t-business .tb-brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-heading); font-weight: 700; font-size: 1.08rem; letter-spacing: -.02em; flex: none; min-width: 0; }
-.t-business .tb-brand__mark { width: 32px; height: 32px; border-radius: calc(var(--radius) * .75); display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); font-weight: 800; flex: none; }
-.t-business .tb-brand__logo { height: 32px; width: auto; }
-.t-business .tb-brand__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.t-business .tb-nav { flex: 1; min-width: 0; }
-.t-business .tb-nav ul { display: flex; flex-wrap: wrap; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.t-business .tb-nav a { display: block; padding: 8px 12px; border-radius: calc(var(--radius) * .75); font-size: .92rem; font-weight: 500; color: color-mix(in srgb, var(--c-text) 78%, var(--c-bg)); }
-.t-business .tb-nav a:hover { color: var(--c-text); background: color-mix(in srgb, var(--c-text) 5%, transparent); }
-.t-business .tb-header__actions { display: flex; align-items: center; gap: 10px; flex: none; }
-.t-business .tb-search { width: 230px; border-radius: var(--radius); border-color: var(--tb-line-strong); background: var(--c-bg); }
-.t-business .tb-search input { padding: 7px 12px; font-size: .9rem; }
-.t-business .tb-search button { padding: 6px 10px; color: var(--c-muted); }
+.t-business .tb-header__inner { width: min(1280px, 100% - 32px); margin-inline: auto; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.t-business .tb-brand { display: flex; align-items: center; gap: 8px; flex: none; }
+.t-business .tb-brand__mark { width: 24px; height: 24px; border-radius: calc(var(--radius) * .65); display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); font-weight: 800; font-size: .8rem; flex: none; }
+.t-business .tb-brand__logo { height: 24px; width: auto; max-width: 160px; object-fit: contain; display: block; }
+.t-business .tb-brand__icon { height: 22px; width: 22px; border-radius: 0; object-fit: contain; flex: none; }
+.t-business .tb-brand__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; font-weight: 750; letter-spacing: -.02em; }
+.t-business .tb-nav { flex: 1; display: flex; justify-content: center; align-items: center; min-width: 0; }
+.t-business .tb-nav ul { display: flex; flex-wrap: nowrap !important; align-items: center; justify-content: center; gap: 2px; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
+.t-business .tb-nav li { display: inline-flex; align-items: center; flex: none; }
+.t-business .tb-nav a { display: inline-flex; align-items: center; padding: 6px 11px; border-radius: calc(var(--radius) * .75); font-size: .85rem; font-weight: 600; color: color-mix(in srgb, var(--c-text) 78%, var(--c-bg)); white-space: nowrap; transition: color .15s, background .15s; }
+.t-business .tb-nav a:hover { color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 6%, transparent); }
+.t-business .tb-header__actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.t-business .tb-header__actions .tb-btn--sm { padding: 6px 13px; font-size: .82rem; }
+.t-business .tb-search { width: 190px; border-radius: var(--radius); border-color: var(--tb-line-strong); background: var(--c-bg); }
+.t-business .tb-search input { padding: 6px 10px; font-size: .85rem; }
+.t-business .tb-search button { padding: 5px 8px; color: var(--c-muted); }
 .t-business .tb-search:focus-within { border-color: var(--c-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 18%, transparent); }
 .t-business .tb-navtoggle { margin-left: auto; border: 1px solid var(--tb-line-strong); border-radius: var(--radius); font-size: 18px; padding: 4px 10px; line-height: 1.4; }
 
@@ -333,7 +336,6 @@
   .t-business .tb-facts dd { text-align: left; }
 }
 @media (max-width: 1024px) {
-  .t-business .tb-header__cta { display: none; }
   .t-business .tb-hero__grid { grid-template-columns: 1fr; gap: 48px; }
   .t-business .tb-hero__stack { max-width: 560px; }
   .t-business .tb-layout { grid-template-columns: 1fr; }
@@ -343,8 +345,8 @@
   .t-business .tb-ep__show-inline { display: inline; }
   .t-business .tb-eplist__head:not(.tb-ep--noshow) > span:nth-child(3) { display: none; }
 }
-@media (max-width: 860px) {
-  .t-business .tb-header__inner { flex-wrap: wrap; gap: 0 12px; min-height: 58px; }
+@media (max-width: 920px) {
+  .t-business .tb-header__inner { flex-wrap: wrap; gap: 0 12px; min-height: 54px; }
   .t-business .tb-nav, .t-business .tb-header__actions { display: none; }
   .t-business .tb-header[data-nav-open='true'] .tb-nav,
   .t-business .tb-header[data-nav-open='true'] .tb-header__actions { display: flex; flex-basis: 100%; }
@@ -470,9 +472,9 @@
 .t-business .tb-header { background: color-mix(in srgb, var(--c-bg) 82%, transparent); backdrop-filter: blur(16px) saturate(1.8); -webkit-backdrop-filter: blur(16px) saturate(1.8); border-bottom-color: color-mix(in srgb, var(--c-text) 8%, transparent); }
 
 /* Brand: icon + wordmark logo */
-.t-business .tb-brand__icon { height: 40px; width: 40px; border-radius: 0; object-fit: contain; flex: none; }
-.t-business .tb-brand__logo { height: 34px; width: auto; max-width: 220px; object-fit: contain; }
-.t-business .tb-brand__name { font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; letter-spacing: -.03em; background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 45%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; white-space: nowrap; }
+.t-business .tb-brand__icon { height: 22px; width: 22px; border-radius: 0; object-fit: contain; flex: none; }
+.t-business .tb-brand__logo { height: 24px; width: auto; max-width: 155px; object-fit: contain; display: block; }
+.t-business .tb-brand__name { font-family: var(--font-heading); font-weight: 750; font-size: 1.02rem; letter-spacing: -.02em; background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 45%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; white-space: nowrap; }
 
 /* Smooth entrance for hero content */
 @keyframes tb-fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
