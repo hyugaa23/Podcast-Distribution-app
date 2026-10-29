@@ -624,12 +624,96 @@
 .t-business .tb-phone-play { width: 22px; height: 22px; border-radius: 50%; background: #38bdf8; color: #040914; display: grid; place-items: center; font-size: 0.6rem; font-weight: 900; }
 
 /* Directly Distribute Bar */
-.t-business .tb-distribute-bar { padding: 40px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); border-bottom: 1px solid rgba(255, 255, 255, 0.06); background: rgba(255, 255, 255, 0.01); text-align: center; }
-.t-business .tb-distribute-bar__inner { width: min(1280px, 100% - 48px); margin: 0 auto; }
-.t-business .tb-distribute-bar__kicker { font-size: 0.74rem; font-weight: 700; color: #64748b; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 20px; }
-.t-business .tb-distribute-bar__logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 32px 48px; }
-.t-business .tb-distribute-logo-item { display: inline-flex; align-items: center; gap: 8px; color: #cbd5e1; font-weight: 600; font-size: 0.95rem; opacity: 0.85; transition: opacity 0.15s; }
-.t-business .tb-distribute-logo-item:hover { opacity: 1; color: #ffffff; }
+.t-business .tb-distribute-bar {
+  padding: 42px 0 38px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 11, 20, 0.7);
+  text-align: center;
+}
+.t-business .tb-distribute-bar__inner {
+  width: min(1280px, 100% - 48px);
+  margin: 0 auto;
+}
+.t-business .tb-distribute-bar__kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 0 0 24px;
+}
+.t-business .tb-distribute-bar__logos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 28px 46px;
+}
+.t-business .tb-distribute-logo-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f1f5f9;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  opacity: 0.9;
+  transition: all 0.2s ease;
+  cursor: default;
+}
+.t-business .tb-distribute-logo-item:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.t-business .tb-brand-icon {
+  flex: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+}
+.t-business .tb-distribute-logo-name {
+  color: #ffffff;
+  font-family: var(--font-heading);
+}
+.t-business .tb-brand-strong {
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+/* Amazon Music specific wordmark styling */
+.t-business .tb-amazon-brand-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+.t-business .tb-amazon-word {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+}
+.t-business .tb-amazon-music-word {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: #38bdf8;
+  letter-spacing: -0.01em;
+}
+.t-business .tb-amazon-smile-svg {
+  position: absolute;
+  bottom: 0;
+  left: 2px;
+}
+
+/* +5 More */
+.t-business .tb-distribute-more-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.02em;
+}
 
 /* Bento Features */
 .t-business .tb-saas-features-section { padding: 84px 0; }

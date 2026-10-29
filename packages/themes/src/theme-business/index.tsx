@@ -754,27 +754,113 @@ function SaaSHero() {
   );
 }
 
+function SpotifyBrandIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-brand-icon" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#1DB954" />
+      <path d="M16.8 15.3c-.2.3-.5.4-.8.2-2.3-1.4-5.2-1.7-8.6-.9-.3.1-.7-.1-.8-.5-.1-.4.1-.7.5-.8 3.8-.9 7-.5 9.5 1.1.3.2.4.6.2.9zm1.1-2.5c-.3.4-.8.5-1.1.3-2.6-1.6-6.6-2.1-9.7-1.1-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 3.6-1.1 8-.6 11 1.2.4.3.5.8.3 1.1zm.1-2.6c-3.1-1.9-8.3-2-11.4-1.1-.5.1-1.1-.2-1.2-.7-.1-.5.2-1.1.7-1.2 3.6-1.1 9.3-.9 13 1.3.5.3.6.9.3 1.4-.3.5-.9.6-1.4.3z" fill="#ffffff" />
+    </svg>
+  );
+}
+
+function ApplePodcastsBrandIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-brand-icon" aria-hidden="true">
+      <rect width="24" height="24" rx="5.5" fill="url(#applePodcastsGrad)" />
+      <path d="M12 4.5a7.5 7.5 0 0 0-7.5 7.5c0 3.2 2 6 4.8 7v-2.1c-1.7-.9-2.8-2.6-2.8-4.9a5.5 5.5 0 1 1 11 0c0 2.3-1.1 4-2.8 4.9V19c2.8-1 4.8-3.8 4.8-7a7.5 7.5 0 0 0-7.5-7.5z" fill="#ffffff" />
+      <path d="M12 7.8a4.2 4.2 0 0 0-4.2 4.2c0 1.7 1 3.2 2.5 3.8v-1.8c-.7-.4-1.2-1.1-1.2-2a2.9 2.9 0 0 1 5.8 0c0 .9-.5 1.6-1.2 2V15.8c1.5-.6 2.5-2.1 2.5-3.8a4.2 4.2 0 0 0-4.2-4.2z" fill="#ffffff" />
+      <circle cx="12" cy="12" r="1.5" fill="#ffffff" />
+      <rect x="11.2" y="13.5" width="1.6" height="6.5" rx="0.8" fill="#ffffff" />
+      <defs>
+        <linearGradient id="applePodcastsGrad" x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#9C44EB" />
+          <stop offset="1" stopColor="#6C1EC4" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+function YouTubeBrandIcon() {
+  return (
+    <svg width="26" height="20" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-brand-icon" aria-hidden="true">
+      <rect width="28" height="20" rx="5" fill="#FF0000" />
+      <polygon points="11,5.5 19,10 11,14.5" fill="#ffffff" />
+    </svg>
+  );
+}
+
+function AmazonMusicBrandIcon() {
+  return (
+    <div className="tb-amazon-brand-wrap">
+      <span className="tb-amazon-word">amazon</span>
+      <span className="tb-amazon-music-word">music</span>
+      <svg width="44" height="10" viewBox="0 0 54 12" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-amazon-smile-svg" aria-hidden="true">
+        <path d="M2 3c15 6 36 5.5 48-1.5" stroke="#FF9900" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M47.5 0.5l4.5 2.5-5 2" fill="#FF9900" />
+      </svg>
+    </div>
+  );
+}
+
+function IHeartRadioBrandIcon() {
+  return (
+    <svg width="24" height="22" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-brand-icon" aria-hidden="true">
+      <path d="M13 22.5l-1.1-.9C4.8 15.1 0 11.2 0 6.3 0 2.8 2.8 0 6.3 0c2.3 0 4.4 1.1 5.7 2.8C13.3 1.1 15.4 0 17.7 0 21.2 0 24 2.8 24 6.3c0 4.9-4.8 8.8-11.9 15.3l-.9.9z" fill="#C6002B" />
+      <path d="M12 5.5v11M8.5 7.5v7M5.5 9.5v3M15.5 7.5v7M18.5 9.5v3" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function PocketCastsBrandIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-brand-icon" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#F43E37" />
+      <path d="M12 6a6 6 0 0 1 6 6h2a8 8 0 0 0-8-8v2zm0 4a2 2 0 0 1 2 2h2a4 4 0 0 0-4-4v2zm-6 2a6 6 0 0 1 6-6V4a8 8 0 0 0-8 8h2zm4 0a2 2 0 0 1 2-2V8a4 4 0 0 0-4 4h2z" fill="#ffffff" />
+    </svg>
+  );
+}
+
 function DirectlyDistributeBar() {
-  const logos = [
-    { name: 'Spotify', icon: '🎧' },
-    { name: 'Apple Podcasts', icon: '🎙️' },
-    { name: 'YouTube', icon: '▶' },
-    { name: 'Amazon Music', icon: '🛒' },
-    { name: 'iHeartRadio', icon: '♥' },
-    { name: 'Pocket Casts', icon: '●' },
-    { name: '+5 more', icon: '⋯' },
-  ];
   return (
     <section className="tb-distribute-bar" id="platforms" aria-label="Directly distribute to major networks">
       <div className="tb-distribute-bar__inner">
         <p className="tb-distribute-bar__kicker">DIRECTLY DISTRIBUTE TO</p>
         <div className="tb-distribute-bar__logos">
-          {logos.map((l) => (
-            <div key={l.name} className="tb-distribute-logo-item">
-              <span className="tb-distribute-logo-icon">{l.icon}</span>
-              <span className="tb-distribute-logo-name">{l.name}</span>
-            </div>
-          ))}
+          <div className="tb-distribute-logo-item">
+            <SpotifyBrandIcon />
+            <span className="tb-distribute-logo-name">Spotify</span>
+          </div>
+
+          <div className="tb-distribute-logo-item">
+            <ApplePodcastsBrandIcon />
+            <span className="tb-distribute-logo-name">Apple Podcasts</span>
+          </div>
+
+          <div className="tb-distribute-logo-item">
+            <YouTubeBrandIcon />
+            <span className="tb-distribute-logo-name">YouTube</span>
+          </div>
+
+          <div className="tb-distribute-logo-item tb-distribute-logo-item--amazon">
+            <AmazonMusicBrandIcon />
+          </div>
+
+          <div className="tb-distribute-logo-item">
+            <IHeartRadioBrandIcon />
+            <span className="tb-distribute-logo-name">
+              iHeart<strong className="tb-brand-strong">RADIO</strong>
+            </span>
+          </div>
+
+          <div className="tb-distribute-logo-item">
+            <PocketCastsBrandIcon />
+            <span className="tb-distribute-logo-name">Pocket Casts</span>
+          </div>
+
+          <div className="tb-distribute-logo-item tb-distribute-more">
+            <span className="tb-distribute-more-text">+5 more</span>
+          </div>
         </div>
       </div>
     </section>
