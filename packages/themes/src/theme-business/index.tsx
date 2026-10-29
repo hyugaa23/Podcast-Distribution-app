@@ -12,6 +12,7 @@ import {
 import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { BusinessPlayer } from './Player';
 import { TrialModal } from './TrialModal';
+import { SearchModal } from './SearchModal';
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -128,7 +129,20 @@ function Layout({ site, children }: LayoutProps) {
           <div className="tb-header__actions">
             {isSaaS ? (
               <>
-                <a className="tb-btn tb-btn--sm tb-btn--ghost-saas" href="https://admin.podcastdistribution.net" title="Authorized team & admin login">Team Login</a>
+                <button
+                  type="button"
+                  className="tb-search-trigger"
+                  data-open-search="true"
+                  aria-label="Quick search"
+                  title="Search platform or type 'admin' (Ctrl+K)"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <span className="tb-search-trigger__text">Search…</span>
+                  <kbd className="tb-search-trigger__kbd">⌘K</kbd>
+                </button>
                 <a className="tb-btn tb-btn--sm tb-btn--primary-saas tb-header__cta" href="#get-started" data-open-trial="true">Start Free Trial</a>
               </>
             ) : (
@@ -170,6 +184,7 @@ function Layout({ site, children }: LayoutProps) {
       )}
 
       {isSaaS && <TrialModal />}
+      {isSaaS && <SearchModal />}
       <BusinessPlayer site={site} />
     </div>
   );
@@ -486,7 +501,9 @@ function SaaSFooter() {
             <a href="#features">Documentation</a>
           </nav>
           <div className="tb-saas-footer__ctas">
-            <a className="tb-btn tb-btn--sm tb-btn--ghost-saas" href="https://admin.podcastdistribution.net" title="Authorized team & admin login">Team Login</a>
+            <button type="button" className="tb-btn tb-btn--sm tb-btn--ghost-saas" data-open-search="true">
+              Search &amp; Quick Find
+            </button>
             <a className="tb-btn tb-btn--sm tb-btn--primary-saas" href="#get-started" data-open-trial="true">Start Free Trial</a>
           </div>
         </div>
@@ -947,7 +964,7 @@ function RealAdminShowcase() {
               See Live Demo ↗
             </a>
             <p className="tb-saas-admin-hint">
-              Team &amp; Admin login available at <a href="https://admin.podcastdistribution.net" target="_blank" rel="noopener noreferrer">admin.podcastdistribution.net</a>
+              Authorized team access: use <button type="button" className="tb-inline-search-link" data-open-search="true">Quick Search (Ctrl+K)</button> and search &ldquo;admin&rdquo;.
             </p>
           </div>
         </div>
