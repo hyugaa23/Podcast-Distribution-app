@@ -1025,8 +1025,8 @@ function PricingSection() {
   ];
 
   return (
-    <section className="tb-white-band tb-saas-pricing-band" id="pricing" aria-labelledby="tb-price-title">
-      <div className="tb-white-band-inner">
+    <section className="tb-saas-pricing-band" id="pricing" aria-labelledby="tb-price-title">
+      <div className="tb-saas-pricing-inner">
         <div className="tb-pricing-layout">
           {/* Left Column: Heading & Subtitle */}
           <div className="tb-pricing-left">
@@ -1222,8 +1222,8 @@ function FAQSection() {
   ];
 
   return (
-    <section className="tb-white-band tb-saas-faq-band" id="faq" aria-labelledby="tb-faq-title">
-      <div className="tb-white-band-inner">
+    <section className="tb-saas-faq-band" id="faq" aria-labelledby="tb-faq-title">
+      <div className="tb-saas-faq-inner">
         <div className="tb-faq-layout">
           {/* Left: Heading & Subtitle */}
           <div className="tb-faq-left">

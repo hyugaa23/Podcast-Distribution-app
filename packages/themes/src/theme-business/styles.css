@@ -709,32 +709,192 @@
 .t-business .tb-rss-code { font-family: monospace; font-size: 0.72rem; color: #38bdf8; word-break: break-all; }
 .t-business .tb-rss-check { font-size: 0.72rem; color: #10b981; font-weight: 600; margin-top: 2px; }
 
-/* White Band (Pricing & FAQ) */
-.t-business .tb-white-band { background: #ffffff; color: #0f172a; padding: 84px 0; }
-.t-business .tb-white-band-inner { width: min(1280px, 100% - 48px); margin: 0 auto; }
-.t-business .tb-pricing-layout, .t-business .tb-faq-layout { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 48px; align-items: start; }
-.t-business .tb-pricing-kicker { font-size: 0.75rem; font-weight: 750; color: #2563eb; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; }
-.t-business .tb-pricing-h2 { font-family: var(--font-heading); font-size: clamp(2rem, 3.2vw, 2.6rem); font-weight: 800; color: #0f172a; line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 16px; }
-.t-business .tb-pricing-lead { font-size: 1.02rem; color: #64748b; line-height: 1.6; margin: 0; }
+/* Pricing & FAQ Sections (Cohesive Dark SaaS Theme) */
+.t-business .tb-white-band,
+.t-business .tb-saas-pricing-band,
+.t-business .tb-saas-faq-band {
+  background: #060b14;
+  color: #ffffff;
+  padding: 84px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.t-business .tb-saas-pricing-band {
+  background: radial-gradient(ellipse at top right, rgba(37, 99, 235, 0.12) 0%, #060b14 60%);
+}
+.t-business .tb-saas-faq-band {
+  background: radial-gradient(ellipse at bottom left, rgba(56, 189, 248, 0.08) 0%, #060b14 60%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.t-business .tb-white-band-inner,
+.t-business .tb-saas-pricing-inner,
+.t-business .tb-saas-faq-inner {
+  width: min(1280px, 100% - 48px);
+  margin: 0 auto;
+}
+.t-business .tb-pricing-layout,
+.t-business .tb-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 48px;
+  align-items: start;
+}
+.t-business .tb-pricing-kicker {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+.t-business .tb-pricing-h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  font-weight: 850;
+  color: #ffffff;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+.t-business .tb-pricing-lead {
+  font-size: 1.02rem;
+  color: #94a3b8;
+  line-height: 1.6;
+  margin: 0;
+}
 
-.t-business .tb-pricing-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
-.t-business .tb-price-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 22px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); transition: transform 0.18s, box-shadow 0.18s; }
-.t-business .tb-price-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08); }
-.t-business .tb-price-card--popular { border: 2px solid #2563eb; box-shadow: 0 8px 30px rgba(37, 99, 235, 0.15); transform: translateY(-4px); }
-.t-business .tb-price-popular-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: #2563eb; color: #ffffff; font-size: 0.7rem; font-weight: 750; padding: 3px 12px; border-radius: 999px; letter-spacing: 0.04em; }
-.t-business .tb-price-card__name { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 750; color: #0f172a; margin: 0 0 4px; }
-.t-business .tb-price-card__target { font-size: 0.8rem; color: #64748b; margin: 0 0 18px; }
-.t-business .tb-price-card__rate { display: flex; align-items: baseline; gap: 4px; margin-bottom: 22px; }
-.t-business .tb-price-card__amount { font-family: var(--font-heading); font-size: 2.5rem; font-weight: 850; color: #0f172a; letter-spacing: -0.03em; }
-.t-business .tb-price-card__period { font-size: 0.88rem; color: #64748b; font-weight: 500; }
-.t-business .tb-price-card__features { list-style: none; margin: 0 0 24px; padding: 18px 0 0; border-top: 1px solid #e2e8f0; display: grid; gap: 9px; font-size: 0.84rem; color: #334155; flex: 1; }
-.t-business .tb-price-card__features li { display: flex; align-items: center; gap: 8px; }
-.t-business .tb-price-check { color: #2563eb; font-weight: 800; font-size: 0.9rem; }
-.t-business .tb-price-card__btn { display: flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: background 0.15s, border-color 0.15s; }
-.t-business .tb-price-card__btn--primary { background: #2563eb; color: #ffffff; border: 1px solid #2563eb; }
-.t-business .tb-price-card__btn--primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
-.t-business .tb-price-card__btn--outline { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; }
-.t-business .tb-price-card__btn--outline:hover { background: #f8fafc; border-color: #94a3b8; }
+.t-business .tb-pricing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.t-business .tb-price-card {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.t-business .tb-price-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(37, 99, 235, 0.2);
+}
+.t-business .tb-price-card--popular {
+  background: linear-gradient(180deg, rgba(30, 58, 138, 0.35) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 2px solid #2563eb;
+  box-shadow: 0 16px 45px rgba(37, 99, 235, 0.35), 0 0 25px rgba(56, 189, 248, 0.2);
+  transform: translateY(-6px);
+}
+.t-business .tb-price-card--popular:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 50px rgba(37, 99, 235, 0.5), 0 0 30px rgba(56, 189, 248, 0.3);
+}
+.t-business .tb-price-popular-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+  text-transform: uppercase;
+}
+.t-business .tb-price-card__name {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 4px;
+}
+.t-business .tb-price-card__target {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 0 0 18px;
+}
+.t-business .tb-price-card__rate {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 22px;
+}
+.t-business .tb-price-card__amount {
+  font-family: var(--font-heading);
+  font-size: 2.6rem;
+  font-weight: 850;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+}
+.t-business .tb-price-card__period {
+  font-size: 0.88rem;
+  color: #64748b;
+  font-weight: 500;
+}
+.t-business .tb-price-card__features {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  flex: 1;
+}
+.t-business .tb-price-card__features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.t-business .tb-price-check {
+  color: #38bdf8;
+  font-weight: 850;
+  font-size: 0.95rem;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+.t-business .tb-price-card__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.t-business .tb-price-card__btn--primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+}
+.t-business .tb-price-card__btn--primary:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 6px 22px rgba(37, 99, 235, 0.6);
+  transform: scale(1.02);
+}
+.t-business .tb-price-card__btn--outline {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.t-business .tb-price-card__btn--outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #38bdf8;
+}
 
 /* Dark Trust & Stats Band */
 .t-business .tb-saas-trust-band { background: #080e1c; color: #ffffff; padding: 48px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
@@ -747,15 +907,62 @@
 .t-business .tb-trust-stat-num { font-family: var(--font-heading); font-size: 2rem; font-weight: 850; color: #ffffff; letter-spacing: -0.02em; }
 .t-business .tb-trust-stat-lbl { font-size: 0.78rem; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 
-/* FAQ Accordion */
-.t-business .tb-faq-right { display: grid; gap: 12px; }
-.t-business .tb-saas-accordion { border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; overflow: hidden; transition: border-color 0.15s; }
-.t-business .tb-saas-accordion[open] { border-color: #2563eb; }
-.t-business .tb-saas-accordion__summary { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; font-family: var(--font-heading); font-size: 1.02rem; font-weight: 650; color: #0f172a; cursor: pointer; list-style: none; }
-.t-business .tb-saas-accordion__summary::-webkit-details-marker { display: none; }
-.t-business .tb-saas-accordion__icon { font-size: 1.3rem; font-weight: 400; color: #2563eb; line-height: 1; }
-.t-business .tb-saas-accordion[open] .tb-saas-accordion__icon { transform: rotate(45deg); display: inline-block; }
-.t-business .tb-saas-accordion__content { padding: 0 20px 18px; color: #64748b; font-size: 0.92rem; line-height: 1.6; }
+/* FAQ Accordion (Dark Glassmorphism) */
+.t-business .tb-faq-right {
+  display: grid;
+  gap: 12px;
+}
+.t-business .tb-saas-accordion {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  transition: all 0.15s ease;
+}
+.t-business .tb-saas-accordion:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.85);
+}
+.t-business .tb-saas-accordion[open] {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.95);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}
+.t-business .tb-saas-accordion__summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: #ffffff;
+  cursor: pointer;
+  list-style: none;
+}
+.t-business .tb-saas-accordion__summary::-webkit-details-marker {
+  display: none;
+}
+.t-business .tb-saas-accordion__icon {
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: #38bdf8;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.t-business .tb-saas-accordion[open] .tb-saas-accordion__icon {
+  transform: rotate(45deg);
+  display: inline-block;
+  color: #93c5fd;
+}
+.t-business .tb-saas-accordion__content {
+  padding: 0 22px 20px;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
 
 /* Final Glowing CTA Banner */
 .t-business .tb-saas-cta-section { padding: 80px 0; background: #060b14; }
