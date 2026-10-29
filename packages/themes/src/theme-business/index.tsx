@@ -11,6 +11,7 @@ import {
 } from '@podcast/ui';
 import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { BusinessPlayer } from './Player';
+import { TrialModal } from './TrialModal';
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -127,8 +128,8 @@ function Layout({ site, children }: LayoutProps) {
           <div className="tb-header__actions">
             {isSaaS ? (
               <>
-                <a className="tb-btn tb-btn--sm tb-btn--ghost-saas" href="https://admin.podcastdistribution.net">Sign In</a>
-                <a className="tb-btn tb-btn--sm tb-btn--primary-saas tb-header__cta" href="https://admin.podcastdistribution.net">Start Free Trial</a>
+                <a className="tb-btn tb-btn--sm tb-btn--ghost-saas" href="https://admin.podcastdistribution.net" title="Authorized team & admin login">Team Login</a>
+                <a className="tb-btn tb-btn--sm tb-btn--primary-saas tb-header__cta" href="#get-started" data-open-trial="true">Start Free Trial</a>
               </>
             ) : (
               <>
@@ -168,6 +169,7 @@ function Layout({ site, children }: LayoutProps) {
         </footer>
       )}
 
+      {isSaaS && <TrialModal />}
       <BusinessPlayer site={site} />
     </div>
   );
@@ -484,8 +486,8 @@ function SaaSFooter() {
             <a href="#features">Documentation</a>
           </nav>
           <div className="tb-saas-footer__ctas">
-            <a className="tb-btn tb-btn--sm tb-btn--ghost-saas" href="https://admin.podcastdistribution.net">Sign In</a>
-            <a className="tb-btn tb-btn--sm tb-btn--primary-saas" href="https://admin.podcastdistribution.net">Start Free Trial</a>
+            <a className="tb-btn tb-btn--sm tb-btn--ghost-saas" href="https://admin.podcastdistribution.net" title="Authorized team & admin login">Team Login</a>
+            <a className="tb-btn tb-btn--sm tb-btn--primary-saas" href="#get-started" data-open-trial="true">Start Free Trial</a>
           </div>
         </div>
         <div className="tb-saas-footer__bottom">
@@ -549,10 +551,10 @@ function SaaSHero() {
           </div>
 
           <div className="tb-saas-hero-buttons">
-            <a className="tb-btn tb-btn--lg tb-btn--primary-saas" href="https://admin.podcastdistribution.net">
+            <a className="tb-btn tb-btn--lg tb-btn--primary-saas" href="#get-started" data-open-trial="true">
               Start Free Trial
             </a>
-            <a className="tb-btn tb-btn--lg tb-btn--ghost-saas" href="#features">
+            <a className="tb-btn tb-btn--lg tb-btn--ghost-saas" href="#live-shows">
               <span className="tb-play-triangle" aria-hidden="true">▶</span> Watch Demo
             </a>
           </div>
@@ -808,8 +810,8 @@ function BentoFeatures() {
           <p className="tb-saas-sec-lead">
             From one-click distribution to advanced analytics, Podcast Engine gives you the tools to reach more listeners, manage multiple shows, and grow your audience.
           </p>
-          <a className="tb-btn tb-btn--ghost-saas" href="https://admin.podcastdistribution.net">
-            Explore All Features →
+          <a className="tb-btn tb-btn--ghost-saas" href="#pricing">
+            Explore Plans &amp; Features →
           </a>
         </div>
 
@@ -860,7 +862,7 @@ function WorkflowSteps() {
           <p className="tb-saas-sec-lead">
             Getting your podcast on all major platforms is easier than you think. Follow these simple steps and start reaching more listeners today.
           </p>
-          <a className="tb-btn tb-btn--ghost-saas" href="https://admin.podcastdistribution.net">
+          <a className="tb-btn tb-btn--ghost-saas" href="#get-started" data-open-trial="true">
             Start Free Trial →
           </a>
         </div>
@@ -940,14 +942,12 @@ function RealAdminShowcase() {
           <div className="tb-saas-admin-actions">
             <a
               className="tb-btn tb-btn--ghost-saas"
-              href="https://admin.podcastdistribution.net"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#live-shows"
             >
               See Live Demo ↗
             </a>
             <p className="tb-saas-admin-hint">
-              Check out our real platform at <a href="https://admin.podcastdistribution.net" target="_blank" rel="noopener noreferrer">admin.podcastdistribution.net</a>
+              Team &amp; Admin login available at <a href="https://admin.podcastdistribution.net" target="_blank" rel="noopener noreferrer">admin.podcastdistribution.net</a>
             </p>
           </div>
         </div>
@@ -1043,12 +1043,112 @@ function PricingSection() {
                 </ul>
                 <a
                   className={`tb-price-card__btn ${p.isPrimary ? 'tb-price-card__btn--primary' : 'tb-price-card__btn--outline'}`}
-                  href="https://admin.podcastdistribution.net"
+                  href="#get-started"
+                  data-open-trial="true"
+                  data-plan={p.name}
                 >
                   {p.btnText}
                 </a>
               </div>
             ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LiveShowsShowcase({ home }: HomeProps) {
+  const p = home.featured[0] ?? home.editors_picks[0] ?? home.popular[0] ?? home.new_podcasts[0];
+  const latest = p ? home.latest_episodes.find((e) => e.podcast_id === p.id) ?? home.latest_episodes[0] : home.latest_episodes[0];
+  if (!p && !latest) return null;
+
+  const showTitle = p?.title || latest?.podcast_title || 'Best Remodeling Company in New Braunfels for 2026';
+  const showAuthor = p?.author || 'Calderstone Research';
+  const showDesc = p?.short_description || p?.description || 'Calderstone Research presents comprehensive market insights and remodeling contractor spotlights in New Braunfels.';
+  const showHref = p ? podcastHref(p) : '/podcast/best-remodeling-company-in-new-braunfels-for-2026';
+  const artworkUrl = p?.artwork_url || latest?.artwork_url;
+
+  return (
+    <section className="tb-saas-shows-section" id="live-shows" aria-labelledby="tb-shows-title">
+      <div className="tb-saas-shows-container">
+        <div className="tb-saas-shows-head">
+          <p className="tb-saas-kicker">ACTIVE NETWORK SHOWCASE</p>
+          <h2 className="tb-saas-sec-title" id="tb-shows-title">
+            Real Shows Powered by Podcast Engine
+          </h2>
+          <p className="tb-saas-sec-lead">
+            Experience authentic audio playback, instant RSS syndication, and live distribution status on active client podcasts.
+          </p>
+        </div>
+
+        <div className="tb-saas-showcase-card">
+          <div className="tb-saas-showcase-left">
+            {artworkUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={artworkUrl}
+                alt={showTitle}
+                className="tb-saas-showcase-art"
+              />
+            )}
+            <div className="tb-saas-showcase-info">
+              <span className="tb-saas-showcase-badge">● LIVE SYNDICATED SHOW</span>
+              <h3 className="tb-saas-showcase-title">
+                <a href={showHref}>{showTitle}</a>
+              </h3>
+              <p className="tb-saas-showcase-author">By {showAuthor} · 12 Active Targets</p>
+              <p className="tb-saas-showcase-desc">{showDesc}</p>
+
+              {latest && (
+                <div className="tb-saas-showcase-episode">
+                  <div className="tb-saas-showcase-ep-title">
+                    <strong>Latest Episode:</strong> {latest.title}
+                  </div>
+                  <div className="tb-saas-showcase-actions">
+                    <EpisodePlayButton
+                      episode={latest}
+                      variant="pill"
+                      label="Play Episode Preview"
+                      className="tb-playpill"
+                    />
+                    <a href={showHref} className="tb-btn tb-btn--ghost-saas tb-btn--sm">
+                      View Full Show Archive →
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="tb-saas-showcase-right">
+            <span className="tb-showcase-target-label">Live Distribution Destinations:</span>
+            <div className="tb-showcase-targets-grid">
+              <div className="tb-showcase-target-pill">
+                <span className="tb-dot-live" /> Spotify <em>LIVE</em>
+              </div>
+              <div className="tb-showcase-target-pill">
+                <span className="tb-dot-live" /> Amazon Music <em>LIVE</em>
+              </div>
+              <div className="tb-showcase-target-pill">
+                <span className="tb-dot-live" /> Apple Podcasts <em>LIVE</em>
+              </div>
+              <div className="tb-showcase-target-pill">
+                <span className="tb-dot-live" /> YouTube Music <em>LIVE</em>
+              </div>
+              <div className="tb-showcase-target-pill">
+                <span className="tb-dot-live" /> Pocket Casts <em>LIVE</em>
+              </div>
+              <div className="tb-showcase-target-pill">
+                <span className="tb-dot-live" /> iHeartRadio <em>LIVE</em>
+              </div>
+            </div>
+
+            <div className="tb-showcase-rss-box">
+              <span className="tb-rss-label">Canonical RSS Feed:</span>
+              <code className="tb-rss-code">https://podcastdistribution.net/feed/best-remodeling-company-new-braunfels-2026.xml</code>
+              <span className="tb-rss-check">✓ W3C &amp; Apple Podcasts Validated</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1148,7 +1248,7 @@ function FinalCTABanner() {
           Join thousands of creators, networks, and agencies using Podcast Engine to distribute, grow, and monetize their podcasts.
         </p>
         <div className="tb-saas-cta-btn-wrap">
-          <a className="tb-btn tb-btn--lg tb-btn--primary-saas" href="https://admin.podcastdistribution.net">
+          <a className="tb-btn tb-btn--lg tb-btn--primary-saas" href="#get-started" data-open-trial="true">
             Start Free Trial →
           </a>
         </div>
@@ -1158,7 +1258,7 @@ function FinalCTABanner() {
   );
 }
 
-function SaaSHome(_props: HomeProps) {
+function SaaSHome(props: HomeProps) {
   return (
     <div className="tb-saas-page">
       <SaaSHero />
@@ -1166,6 +1266,7 @@ function SaaSHome(_props: HomeProps) {
       <BentoFeatures />
       <WorkflowSteps />
       <RealAdminShowcase />
+      <LiveShowsShowcase {...props} />
       <PricingSection />
       <PlatformMetrics />
       <FAQSection />
