@@ -233,10 +233,15 @@ def run_video(args):
                 "--audio-quality", "128K",
                 "--write-info-json",
                 "-o", tmpl,
-                url,
             ]
+            cookies_path = "/opt/podcast/yt_cookies.txt"
+            if os.path.exists(cookies_path):
+                cmd.extend(["--cookies", cookies_path])
+            cmd.append(url)
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
             if proc.returncode != 0:
+                if "confirm you" in proc.stderr.lower() and "not a bot" in proc.stderr.lower():
+                    raise RuntimeError("YouTube requires authenticated cookies on this server IP (Sign in to confirm you're not a bot). Please upload the video file (.mp4) or add yt_cookies.txt on the server.")
                 # Fallback: direct media URL via ffmpeg
                 subprocess.check_call(
                     ["ffmpeg", "-y", "-i", url, "-vn", "-acodec", "libmp3lame", "-b:a", "128k", "-ar", "44100", args.out],
