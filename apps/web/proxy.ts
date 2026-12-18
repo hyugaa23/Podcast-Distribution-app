@@ -118,14 +118,20 @@ export async function proxy(req: NextRequest) {
   // Segmented sitemaps (/sitemap.xml, /sitemap-podcasts.xml …) and domain verification.
   const sm = pathname.match(/^\/sitemap(?:-([a-z]+))?\.xml$/);
   if (sm) {
-    return NextResponse.rewrite(new URL(`/api/sitemap/${sm[1] ?? 'index'}`, req.url), { request: { headers } });
+    const rewriteUrl = req.nextUrl.clone();
+    if (rewriteUrl.hostname === 'localhost' || rewriteUrl.hostname === '127.0.0.1') rewriteUrl.protocol = 'http:';
+    rewriteUrl.pathname = `/api/sitemap/${sm[1] ?? 'index'}`;
+    return NextResponse.rewrite(rewriteUrl, { request: { headers } });
   }
   if (pathname === '/.well-known/podcast-verify.txt') {
-    return NextResponse.rewrite(new URL('/api/verify', req.url), { request: { headers } });
+    const rewriteUrl = req.nextUrl.clone();
+    if (rewriteUrl.hostname === 'localhost' || rewriteUrl.hostname === '127.0.0.1') rewriteUrl.protocol = 'http:';
+    rewriteUrl.pathname = '/api/verify';
+    return NextResponse.rewrite(rewriteUrl, { request: { headers } });
   }
   return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/revalidate|api/track).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/).*)'],
 };

@@ -46,6 +46,11 @@ export default function AccountPage() {
             <dt>Last login</dt><dd>{fmtDate(user.last_login_at, true)}</dd>
             <dt>Member since</dt><dd>{fmtDate(user.created_at)}</dd>
           </dl>
+          <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+            <a href="/billing" className="link small" style={{ fontWeight: 600 }}>
+              Manage Plan &amp; Billing Portal &rarr;
+            </a>
+          </div>
           <p className="hint" style={{ marginTop: 12 }}>To change your name, email or role, ask an administrator.</p>
         </Card>
         <Card title="Change password">

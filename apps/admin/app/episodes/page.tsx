@@ -114,7 +114,8 @@ function EpisodesList() {
                   <td className="muted">{e.season_number ? `S${e.season_number} ` : ''}{e.episode_number ? `E${e.episode_number}` : '—'}</td>
                   <td>{fmtDuration(e.duration)}</td>
                   <td><Badge status={e.status} />{e.status === 'FAILED' && e.processing_error && <div className="small" style={{ color: 'var(--red)' }}>Audio failed</div>}</td>
-                  <td>{e.status === 'SCHEDULED' ? <>⏰ {fmtDate(e.scheduled_at, true)}</> : fmtDate(e.published_at ?? e.updated_at)}</td>
+                  <td>{e.status === 'SCHEDULED' ? fmtDate(e.scheduled_at, true) : fmtDate(e.published_at ?? e.updated_at)}</td>
+
                 </tr>
               ))}
             </tbody>

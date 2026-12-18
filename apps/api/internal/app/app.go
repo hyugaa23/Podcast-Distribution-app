@@ -21,6 +21,7 @@ import (
 	"podcast/api/internal/cache"
 	"podcast/api/internal/config"
 	"podcast/api/internal/db"
+	"podcast/api/internal/email"
 	"podcast/api/internal/media"
 	"podcast/api/internal/queue"
 	"podcast/api/internal/storage"
@@ -35,6 +36,7 @@ type App struct {
 	Queue   *queue.Queue
 	Storage storage.Storage
 	Media   media.Tool
+	Email   *email.Service
 	Signer  *authn.Signer
 	Log     *slog.Logger
 	HTTP    *http.Client // SSRF-safe client for user-supplied URLs
@@ -68,6 +70,19 @@ func New(ctx context.Context, cfg *config.Config, log *slog.Logger) (*App, error
 		return nil, fmt.Errorf("storage: %w", err)
 	}
 
+	emailSvc := email.New(email.Config{
+		Provider:    cfg.EmailProvider,
+		FromAddress: cfg.EmailFromAddress,
+		FromName:    cfg.EmailFromName,
+		ResendKey:   cfg.ResendAPIKey,
+		SMTPHost:    cfg.SMTPHost,
+		SMTPPort:    cfg.SMTPPort,
+		SMTPUser:    cfg.SMTPUser,
+		SMTPPass:    cfg.SMTPPass,
+		SMTPTLS:     cfg.SMTPTLS,
+		AppURL:      cfg.AppURL,
+	}, log)
+
 	return &App{
 		Cfg:     cfg,
 		DB:      pool,
@@ -76,6 +91,7 @@ func New(ctx context.Context, cfg *config.Config, log *slog.Logger) (*App, error
 		Queue:   queue.New(rdb),
 		Storage: st,
 		Media:   media.Tool{FFmpeg: cfg.FFmpegPath, FFprobe: cfg.FFprobePath},
+		Email:   emailSvc,
 		Signer:  authn.NewSigner(cfg.JWTSecret, cfg.AccessTokenTTL),
 		Log:     log,
 		HTTP:    util.SafeHTTPClient(60*time.Second, cfg.AllowPrivateFetch),

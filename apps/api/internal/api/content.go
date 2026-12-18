@@ -1,8 +1,10 @@
 package api
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -505,5 +507,229 @@ func (s *Server) deleteCollection(w http.ResponseWriter, r *http.Request) {
 	if tag.RowsAffected() == 0 { notFound(w); return }
 	s.App.InvalidateTenant(r.Context(), tid)
 	s.audit(r, "DELETED_COLLECTION", "collection", id, &tid, nil)
+	writeData(w, map[string]bool{"ok": true})
+}
+
+// ---------------------------------------------------------------------------
+// Articles / Blog CMS (PRD §35)
+
+type articleInput struct {
+	TenantID      int64    `json:"tenant_id"`
+	Title         string   `json:"title"`
+	Slug          string   `json:"slug"`
+	Excerpt       string   `json:"excerpt"`
+	Content       string   `json:"content"`
+	CoverImageURL string   `json:"cover_image_url"`
+	AuthorName    string   `json:"author_name"`
+	Status        string   `json:"status"`
+	Tags          []string `json:"tags"`
+	Featured      bool     `json:"featured"`
+}
+
+func (s *Server) listArticles(w http.ResponseWriter, r *http.Request) {
+	q := app.ArticleSelect
+	args := []any{}
+	conds := []string{}
+	if tid := scopeTenant(r); tid != 0 {
+		conds = append(conds, fmt.Sprintf("a.tenant_id=$%d", len(args)+1))
+		args = append(args, tid)
+	}
+	if status := strings.TrimSpace(r.URL.Query().Get("status")); status != "" {
+		conds = append(conds, fmt.Sprintf("a.status=$%d", len(args)+1))
+		args = append(args, strings.ToUpper(status))
+	}
+	if search := strings.TrimSpace(r.URL.Query().Get("q")); search != "" {
+		conds = append(conds, fmt.Sprintf("(a.title ILIKE $%d OR a.excerpt ILIKE $%d)", len(args)+1, len(args)+1))
+		args = append(args, "%"+search+"%")
+	}
+	if len(conds) > 0 {
+		q += " WHERE " + strings.Join(conds, " AND ")
+	}
+	q += " ORDER BY a.created_at DESC"
+	rows, err := s.App.DB.Query(r.Context(), q, args...)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	list, err := pgx.CollectRows(rows, pgx.RowToStructByName[app.Article])
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	if list == nil {
+		list = []app.Article{}
+	}
+	writeData(w, list)
+}
+
+func (s *Server) getArticle(w http.ResponseWriter, r *http.Request) {
+	id := idParam(r, "id")
+	rows, err := s.App.DB.Query(r.Context(), app.ArticleSelect+` WHERE a.id=$1`, id)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	a, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[app.Article])
+	if err != nil {
+		notFound(w)
+		return
+	}
+	if !canManageTenant(principal(r), a.TenantID) {
+		forbidden(w)
+		return
+	}
+	writeData(w, a)
+}
+
+func (s *Server) createArticle(w http.ResponseWriter, r *http.Request) {
+	var in articleInput
+	if err := decode(r, &in); err != nil {
+		badRequest(w, err.Error())
+		return
+	}
+	p := principal(r)
+	if !p.IsSuper() {
+		in.TenantID = p.Tenant()
+	}
+	in.Title = util.PlainText(in.Title)
+	if in.Title == "" || in.TenantID == 0 {
+		badRequest(w, "title and tenant_id are required")
+		return
+	}
+	if in.Slug == "" {
+		in.Slug = in.Title
+	}
+	slug := util.Slugify(in.Slug)
+	if in.Status == "" {
+		in.Status = "DRAFT"
+	} else {
+		in.Status = strings.ToUpper(in.Status)
+	}
+	if in.Tags == nil {
+		in.Tags = []string{}
+	}
+	var publishedAt *time.Time
+	if in.Status == "PUBLISHED" {
+		now := time.Now()
+		publishedAt = &now
+	}
+	var authorID *int64
+	if p.UserID > 0 {
+		authorID = &p.UserID
+	}
+	authorName := strings.TrimSpace(in.AuthorName)
+	if authorName == "" {
+		authorName = "Editorial Team"
+	}
+	var id int64
+	err := s.App.DB.QueryRow(r.Context(), `INSERT INTO articles(tenant_id, title, slug, excerpt, content, cover_image_url, author_id, author_name, status, tags, featured, published_at, created_at, updated_at)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,now(),now()) RETURNING id`,
+		in.TenantID, in.Title, slug, in.Excerpt, in.Content, in.CoverImageURL,
+		authorID, authorName, in.Status, in.Tags, in.Featured, publishedAt).Scan(&id)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	s.App.InvalidateTenant(r.Context(), in.TenantID)
+	s.audit(r, "CREATED_ARTICLE", "article", id, &in.TenantID, in)
+	writeJSON(w, http.StatusCreated, map[string]any{"data": map[string]any{"id": id, "slug": slug}})
+}
+
+func (s *Server) updateArticle(w http.ResponseWriter, r *http.Request) {
+	id := idParam(r, "id")
+	var tid int64
+	var oldStatus string
+	if err := s.App.DB.QueryRow(r.Context(), `SELECT tenant_id, status FROM articles WHERE id=$1`, id).Scan(&tid, &oldStatus); err != nil {
+		notFound(w)
+		return
+	}
+	if !canManageTenant(principal(r), tid) {
+		forbidden(w)
+		return
+	}
+	var in articleInput
+	if err := decode(r, &in); err != nil {
+		badRequest(w, err.Error())
+		return
+	}
+	in.Title = util.PlainText(in.Title)
+	if in.Title == "" {
+		badRequest(w, "title is required")
+		return
+	}
+	slug := in.Slug
+	if slug == "" {
+		slug = in.Title
+	}
+	slug = util.Slugify(slug)
+	status := strings.ToUpper(in.Status)
+	if status == "" {
+		status = oldStatus
+	}
+	if in.Tags == nil {
+		in.Tags = []string{}
+	}
+	var publishedAt *time.Time
+	if status == "PUBLISHED" && oldStatus != "PUBLISHED" {
+		now := time.Now()
+		publishedAt = &now
+	}
+	_, err := s.App.DB.Exec(r.Context(), `UPDATE articles SET title=$2, slug=$3, excerpt=$4, content=$5,
+		cover_image_url=$6, author_name=$7, status=$8, tags=$9, featured=$10,
+		published_at=COALESCE($11, published_at), updated_at=now() WHERE id=$1`,
+		id, in.Title, slug, in.Excerpt, in.Content, in.CoverImageURL, in.AuthorName,
+		status, in.Tags, in.Featured, publishedAt)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	s.App.InvalidateTenant(r.Context(), tid)
+	s.audit(r, "UPDATED_ARTICLE", "article", id, &tid, in)
+	writeData(w, map[string]bool{"ok": true})
+}
+
+func (s *Server) deleteArticle(w http.ResponseWriter, r *http.Request) {
+	id := idParam(r, "id")
+	var tid int64
+	if err := s.App.DB.QueryRow(r.Context(), `SELECT tenant_id FROM articles WHERE id=$1`, id).Scan(&tid); err != nil {
+		notFound(w)
+		return
+	}
+	if !canManageTenant(principal(r), tid) {
+		forbidden(w)
+		return
+	}
+	tag, err := s.App.DB.Exec(r.Context(), `DELETE FROM articles WHERE id=$1`, id)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		notFound(w)
+		return
+	}
+	s.App.InvalidateTenant(r.Context(), tid)
+	s.audit(r, "DELETED_ARTICLE", "article", id, &tid, nil)
+	writeData(w, map[string]bool{"ok": true})
+}
+
+func (s *Server) publishArticle(w http.ResponseWriter, r *http.Request) {
+	id := idParam(r, "id")
+	var tid int64
+	if err := s.App.DB.QueryRow(r.Context(), `SELECT tenant_id FROM articles WHERE id=$1`, id).Scan(&tid); err != nil {
+		notFound(w)
+		return
+	}
+	if !canManageTenant(principal(r), tid) {
+		forbidden(w)
+		return
+	}
+	_, err := s.App.DB.Exec(r.Context(), `UPDATE articles SET status='PUBLISHED', published_at=COALESCE(published_at, now()), updated_at=now() WHERE id=$1`, id)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	s.App.InvalidateTenant(r.Context(), tid)
+	s.audit(r, "PUBLISHED_ARTICLE", "article", id, &tid, nil)
 	writeData(w, map[string]bool{"ok": true})
 }

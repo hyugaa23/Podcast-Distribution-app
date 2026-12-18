@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -42,8 +43,17 @@ func main() {
 		go (&worker.Worker{App: a, ID: "embedded", Concurrency: cfg.WorkerConcurrency}).Run(ctx)
 	}
 
+	addr := cfg.Port
+	if !strings.Contains(addr, ":") {
+		bind := os.Getenv("BIND_ADDR")
+		if bind == "" {
+			bind = "127.0.0.1"
+		}
+		addr = bind + ":" + addr
+	}
+
 	srv := &http.Server{
-		Addr:              ":" + cfg.Port,
+		Addr:              addr,
 		Handler:           api.New(a).Router(),
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,

@@ -122,7 +122,7 @@ export function AudioCard({ ep, audio, readOnly, onChanged }: { ep: Episode; aud
               <div style={{ marginTop: 10 }}>
                 <Input label="Audio URL" type="url" placeholder="https://cdn.example.com/episode.mp3" value={ext.url} onChange={(e) => setExt({ ...ext, url: e.target.value })} />
                 <div className="grid-2">
-                  <Input label="File size (bytes)" type="number" min={0} value={ext.size} onChange={(e) => setExt({ ...ext, size: e.target.value })} hint="Required for the RSS enclosure." />
+                  <Input label="File size (bytes)" type="number" min={0} value={ext.size} onChange={(e) => setExt({ ...ext, size: e.target.value })} hint="Optional — auto-detected via HTTP HEAD if left empty." />
                   <Input label="Duration (seconds)" type="number" min={0} value={ext.duration} onChange={(e) => setExt({ ...ext, duration: e.target.value })} />
                 </div>
                 <Button onClick={saveExternal} loading={busy} disabled={!ext.url.trim()}>Save external audio</Button>
@@ -169,7 +169,8 @@ export function TranscriptCard({ ep, transcript, format, onTranscript, onFormat,
     <Card title="Transcript" actions={ep.transcript_source && <span className="muted small">Source: {ep.transcript_source}{ep.transcript_approved ? ' · approved' : ''}</span>}>
       {ep.transcript_source === 'ai' && !ep.transcript_approved && ep.transcript && (
         <div className="alert alert--warn row row--between" role="status">
-          <span>⚠ AI transcript needs review before it is published on the site.</span>
+          <span>AI transcript needs review before it is published on the site.</span>
+
           {!readOnly && <Button size="sm" onClick={approve} loading={busy}>Approve transcript</Button>}
         </div>
       )}

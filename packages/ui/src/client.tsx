@@ -207,8 +207,24 @@ export function NavToggle({ className, label = 'Menu' }: { className?: string; l
         ref.current?.focus();
       }
     };
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const navRoot = ref.current?.closest('[data-nav]');
+      if (!target || !navRoot) return;
+      if (!navRoot.contains(target)) {
+        set(false);
+        return;
+      }
+      if (target.closest('a[href], [data-open-trial], [data-open-search]') && !target.closest('.pe-navtoggle')) {
+        set(false);
+      }
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('click', onDocClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onDocClick);
+    };
   }, [open]);
   return (
     <button ref={ref} type="button" className={`pe-navtoggle ${className ?? ''}`} aria-expanded={open}

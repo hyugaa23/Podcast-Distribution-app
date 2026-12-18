@@ -31,7 +31,7 @@ function DomainsTab({ tenant, isSuper, onChanged }: { tenant: Tenant; isSuper: b
       {loading && !data ? <Spinner /> : error ? <ErrorBox error={error} onRetry={reload} /> : (
         <DomainsTable domains={rows} tenants={tenants} isSuper={isSuper} showTenant={false} reload={refresh} />
       )}
-      {isSuper && <AddDomainForm tenants={tenants} tenantId={tenant.id} onAdded={refresh} />}
+      <AddDomainForm tenants={tenants} tenantId={tenant.id} onAdded={refresh} />
     </div>
   );
 }

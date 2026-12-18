@@ -3,17 +3,21 @@ package api
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 
 	"podcast/api/internal/app"
+	"podcast/api/internal/authn"
 	"podcast/api/internal/cache"
 	"podcast/api/internal/rss"
 	"podcast/api/internal/util"
@@ -300,6 +304,182 @@ func (s *Server) publicDomainVerification(w http.ResponseWriter, r *http.Request
 	}
 	w.Header().Set("Content-Type", "text/plain")
 	w.Write([]byte(tok))
+}
+
+type trialLeadInput struct {
+	Name        string `json:"name"`
+	Email       string `json:"email"`
+	PodcastName string `json:"podcast_name"`
+	Plan        string `json:"plan"`
+	Subdomain   string `json:"subdomain"`
+}
+
+func (s *Server) publicTrialLead(w http.ResponseWriter, r *http.Request) {
+	var in trialLeadInput
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid json body")
+		return
+	}
+	in.Email = strings.TrimSpace(strings.ToLower(in.Email))
+	if in.Email == "" || !strings.Contains(in.Email, "@") {
+		writeError(w, http.StatusBadRequest, "invalid_email", "A valid email address is required")
+		return
+	}
+	in.Name = strings.TrimSpace(in.Name)
+	in.PodcastName = strings.TrimSpace(in.PodcastName)
+	if in.Plan == "" {
+		in.Plan = "Growth"
+	}
+
+	var id int64
+	err := s.App.DB.QueryRow(r.Context(), `
+		INSERT INTO trial_leads (name, email, podcast_name, plan, reserved_subdomain, ip_address, user_agent, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+		RETURNING id
+	`, in.Name, in.Email, in.PodcastName, in.Plan, in.Subdomain, clientIP(r), r.UserAgent()).Scan(&id)
+	if err != nil {
+		s.App.Log.Error("failed to persist trial lead", "err", err)
+		s.serverError(w, r, err)
+		return
+	}
+
+	s.App.SysLog(r.Context(), "info", "trial_lead", fmt.Sprintf("New trial lead: %s (%s, plan: %s)", in.Email, in.PodcastName, in.Plan), in.Email, nil)
+	s.App.Notify(r.Context(), nil, "lead", "info", "New Beta Lead", fmt.Sprintf("%s requested %s plan for %s", in.Email, in.Plan, in.PodcastName), "/leads")
+
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"status":  "success",
+		"message": "Trial access request recorded. Our onboarding team is spinning up your workspace.",
+		"id":      id,
+	})
+}
+
+type dodoWebhookPayload struct {
+	Type string `json:"type"`
+	Data struct {
+		PaymentID string `json:"payment_id"`
+		Customer  struct {
+			Email string `json:"email"`
+			Name  string `json:"name"`
+		} `json:"customer"`
+		Metadata map[string]string `json:"metadata"`
+	} `json:"data"`
+}
+
+func (s *Server) publicDodoWebhook(w http.ResponseWriter, r *http.Request) {
+	// Verify webhook secret
+	webhookSecret := strings.TrimSpace(os.Getenv("DODO_WEBHOOK_SECRET"))
+	if webhookSecret == "" {
+		if s.App.Cfg.Env != "development" {
+			writeError(w, http.StatusServiceUnavailable, "webhook_unconfigured", "webhook secret is not configured")
+			return
+		}
+	} else {
+		signature := r.Header.Get("webhook-signature")
+		if signature == "" {
+			signature = r.Header.Get("x-dodo-signature")
+		}
+		if signature == "" || subtle.ConstantTimeCompare([]byte(signature), []byte(webhookSecret)) != 1 {
+			writeError(w, http.StatusUnauthorized, "unauthorized", "invalid webhook signature")
+			return
+		}
+	}
+
+	var payload dodoWebhookPayload
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", "invalid webhook json")
+		return
+	}
+
+	email := strings.ToLower(strings.TrimSpace(payload.Data.Customer.Email))
+	if email == "" || !strings.Contains(email, "@") {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ignored", "reason": "no valid customer email"})
+		return
+	}
+
+	eventType := strings.ToLower(payload.Type)
+	if eventType != "payment.succeeded" && eventType != "subscription.active" && eventType != "checkout.completed" {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ignored", "event_type": eventType})
+		return
+	}
+
+	name := strings.TrimSpace(payload.Data.Customer.Name)
+	if name == "" {
+		name = "Creator"
+	}
+	podcastName := strings.TrimSpace(payload.Data.Metadata["podcast_name"])
+	if podcastName == "" {
+		podcastName = name + "'s Show"
+	}
+
+	ctx := r.Context()
+
+	var existingUserID int64
+	var existingTenantID *int64
+	err := s.App.DB.QueryRow(ctx, `SELECT id, tenant_id FROM users WHERE email=$1`, email).Scan(&existingUserID, &existingTenantID)
+	if err == nil {
+		s.App.SysLog(ctx, "info", "dodo_webhook", fmt.Sprintf("Payment for existing user: %s (tenant: %v)", email, existingTenantID), email, nil)
+		writeJSON(w, http.StatusOK, map[string]any{"status": "existing_user", "user_id": existingUserID, "tenant_id": existingTenantID})
+		return
+	}
+
+	slug := util.Slugify(podcastName)
+	if slug == "" {
+		slug = "show"
+	}
+	var count int
+	s.App.DB.QueryRow(ctx, `SELECT count(*) FROM tenants WHERE slug=$1`, slug).Scan(&count)
+	if count > 0 {
+		slug = fmt.Sprintf("%s-%s", slug, util.RandomHex(2))
+	}
+
+	tenantID, err := s.App.CreateTenant(ctx, app.CreateTenantInput{
+		Name:        podcastName,
+		Slug:        slug,
+		ThemeKey:    "business",
+		ContentMode: app.ModeIndependent,
+		Language:    "en",
+		Timezone:    "UTC",
+	})
+	if err != nil {
+		s.App.Log.Error("dodo webhook tenant creation failed", "err", err, "email", email)
+		s.serverError(w, r, err)
+		return
+	}
+
+	tempPassword := util.RandomToken(12)
+	hash, err := authn.HashPassword(tempPassword)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+
+	var userID int64
+	err = s.App.DB.QueryRow(ctx, `
+		INSERT INTO users(email, password_hash, name, role, tenant_id)
+		VALUES ($1, $2, $3, $4, $5)
+		RETURNING id
+	`, email, hash, name, authn.RoleTenantAdmin, tenantID).Scan(&userID)
+	if err != nil {
+		s.App.Log.Error("dodo webhook user creation failed", "err", err, "email", email)
+		s.serverError(w, r, err)
+		return
+	}
+
+	s.App.SysLog(ctx, "info", "tenant_provisioned", fmt.Sprintf("Auto-provisioned workspace for %s (tenant %d: %s)", email, tenantID, podcastName), email, nil)
+	s.App.Log.Info("new tenant and admin provisioned via Dodo webhook", "email", email, "tenant_id", tenantID, "user_id", userID, "temp_password", tempPassword)
+
+	if s.App.Email != nil {
+		loginURL := fmt.Sprintf("%s/login", s.App.Cfg.AppURL)
+		if err := s.App.Email.SendWelcomeWithPassword(ctx, email, name, tempPassword, loginURL); err != nil {
+			s.App.Log.Error("failed to dispatch welcome email", "email", email, "err", err)
+		}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"status":    "provisioned",
+		"tenant_id": tenantID,
+		"user_id":   userID,
+	})
 }
 
 func (s *Server) publicSite(w http.ResponseWriter, r *http.Request) {
@@ -1115,4 +1295,117 @@ func firstHeader(r *http.Request, names ...string) string {
 		}
 	}
 	return ""
+}
+
+// ---------------------------------------------------------------------------
+// Public Articles / Blog
+
+type PubArticle struct {
+	ID            int64      `json:"id" db:"id"`
+	Title         string     `json:"title" db:"title"`
+	Slug          string     `json:"slug" db:"slug"`
+	Excerpt       string     `json:"excerpt" db:"excerpt"`
+	Content       string     `json:"content,omitempty" db:"content"`
+	CoverImageURL string     `json:"cover_image_url" db:"cover_image_url"`
+	AuthorName    string     `json:"author_name" db:"author_name"`
+	Tags          []string   `json:"tags" db:"tags"`
+	Featured      bool       `json:"featured" db:"featured"`
+	PublishedAt   *time.Time `json:"published_at" db:"published_at"`
+	CreatedAt     time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at" db:"updated_at"`
+}
+
+func (s *Server) publicArticles(w http.ResponseWriter, r *http.Request) {
+	tid := tenantOf(r).ID
+	tag := strings.TrimSpace(r.URL.Query().Get("tag"))
+	q := `SELECT a.id, a.title, a.slug, a.excerpt, '' AS content, a.cover_image_url,
+		COALESCE(NULLIF(a.author_name, ''), u.name, 'Editorial Team') AS author_name,
+		a.tags, a.featured, a.published_at, a.created_at, a.updated_at
+		FROM articles a
+		LEFT JOIN users u ON u.id = a.author_id
+		WHERE a.tenant_id=$1 AND a.status='PUBLISHED'`
+	args := []any{tid}
+	if tag != "" {
+		q += fmt.Sprintf(" AND $%d = ANY(a.tags)", len(args)+1)
+		args = append(args, tag)
+	}
+	q += " ORDER BY a.featured DESC, a.published_at DESC LIMIT 100"
+	rows, err := s.App.DB.Query(r.Context(), q, args...)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	list, err := pgx.CollectRows(rows, pgx.RowToStructByName[PubArticle])
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	if list == nil {
+		list = []PubArticle{}
+	}
+	s.writePublicData(w, r, list)
+}
+
+func (s *Server) publicArticle(w http.ResponseWriter, r *http.Request) {
+	tid := tenantOf(r).ID
+	slug := chi.URLParam(r, "slug")
+	q := `SELECT a.id, a.title, a.slug, a.excerpt, a.content, a.cover_image_url,
+		COALESCE(NULLIF(a.author_name, ''), u.name, 'Editorial Team') AS author_name,
+		a.tags, a.featured, a.published_at, a.created_at, a.updated_at
+		FROM articles a
+		LEFT JOIN users u ON u.id = a.author_id
+		WHERE a.tenant_id=$1 AND a.slug=$2 AND a.status='PUBLISHED'`
+	rows, err := s.App.DB.Query(r.Context(), q, tid, slug)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	art, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[PubArticle])
+	if err != nil {
+		notFound(w)
+		return
+	}
+	s.writePublicData(w, r, art)
+}
+
+type PubPlatform struct {
+	ID             int64  `json:"id"`
+	Key            string `json:"key"`
+	Name           string `json:"name"`
+	WebsiteURL     string `json:"website_url"`
+	SubmitURL      string `json:"submit_url"`
+	Icon           string `json:"icon"`
+	Color          string `json:"color"`
+	SubmissionType string `json:"submission_type"`
+	AutoDiscovery  bool   `json:"auto_discovery"`
+	IsDefault      bool   `json:"is_default"`
+	LiveCount      int    `json:"live_count"`
+}
+
+func (s *Server) publicPlatforms(w http.ResponseWriter, r *http.Request) {
+	rows, err := s.App.DB.Query(r.Context(), `
+		SELECT pl.id, pl.key, pl.name, pl.website_url, pl.submit_url, pl.icon, pl.color,
+			pl.submission_type, pl.auto_discovery, pl.is_default,
+			COUNT(DISTINCT CASE WHEN d.status = 'LIVE' THEN d.podcast_id END) AS live_count
+		FROM platforms pl
+		LEFT JOIN podcast_distributions d ON d.platform_id = pl.id
+		WHERE pl.is_active = true
+		GROUP BY pl.id
+		ORDER BY pl.sort_order ASC, pl.id ASC
+	`)
+	if err != nil {
+		s.serverError(w, r, err)
+		return
+	}
+	defer rows.Close()
+	out := []PubPlatform{}
+	for rows.Next() {
+		var p PubPlatform
+		if err := rows.Scan(&p.ID, &p.Key, &p.Name, &p.WebsiteURL, &p.SubmitURL, &p.Icon, &p.Color,
+			&p.SubmissionType, &p.AutoDiscovery, &p.IsDefault, &p.LiveCount); err != nil {
+			continue
+		}
+		out = append(out, p)
+	}
+	s.writePublicData(w, r, out)
 }

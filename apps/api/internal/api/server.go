@@ -60,6 +60,9 @@ func (s *Server) Router() http.Handler {
 			r.Use(s.rateLimit("public", 240))
 			r.Get("/resolve", s.publicResolve)
 			r.Get("/domain-verification", s.publicDomainVerification)
+			r.Post("/trial-leads", s.publicTrialLead)
+			r.With(s.rateLimit("feedback", 20)).Post("/feedback", s.publicCreateFeedback)
+			r.Post("/webhooks/dodo", s.publicDodoWebhook)
 			r.Group(func(r chi.Router) {
 				r.Use(s.tenantFromHost)
 				r.Get("/site", s.publicSite)
@@ -77,6 +80,9 @@ func (s *Server) Router() http.Handler {
 				r.Get("/tags/{slug}", s.publicTag)
 				r.Get("/collections", s.publicCollections)
 				r.Get("/collections/{slug}", s.publicCollection)
+				r.Get("/articles", s.publicArticles)
+				r.Get("/articles/{slug}", s.publicArticle)
+				r.Get("/platforms", s.publicPlatforms)
 				r.Get("/search", s.publicSearch)
 				r.Get("/feeds/{slug}", s.publicFeed)
 				r.Get("/sitemap/{segment}", s.publicSitemap)
@@ -121,10 +127,18 @@ func (s *Server) Router() http.Handler {
 			r.Get("/tenants/{id}/podcasts", s.tenantPodcasts)
 
 			r.Get("/domains", s.listDomains)
-			r.With(s.requireRoles(roleSuper)).Post("/domains", s.createDomain)
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin)).Post("/domains", s.createDomain)
 			r.With(s.requireRoles(roleSuper)).Put("/domains/{id}", s.updateDomain)
-			r.With(s.requireRoles(roleSuper)).Delete("/domains/{id}", s.deleteDomain)
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin)).Delete("/domains/{id}", s.deleteDomain)
 			r.With(s.requireRoles(roleSuper, roleTenantAdmin)).Post("/domains/{id}/verify", s.verifyDomain)
+
+			r.With(s.requireRoles(roleSuper)).Get("/leads", s.listLeads)
+			r.With(s.requireRoles(roleSuper)).Post("/leads/{id}/convert", s.convertLead)
+			r.With(s.requireRoles(roleSuper)).Delete("/leads/{id}", s.deleteLead)
+
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin)).Get("/feedback", s.listFeedback)
+			r.With(s.requireRoles(roleSuper)).Patch("/feedback/{id}", s.updateFeedbackStatus)
+			r.With(s.requireRoles(roleSuper)).Delete("/feedback/{id}", s.deleteFeedback)
 
 			r.Get("/users", s.listUsers)
 			r.With(s.requireRoles(roleSuper, roleTenantAdmin)).Post("/users", s.createUser)
@@ -143,6 +157,7 @@ func (s *Server) Router() http.Handler {
 			r.Get("/podcasts/{id}/feed", s.podcastFeedInfo)
 			r.Get("/podcasts/{id}/rss-health", s.podcastRSSHealth)
 			r.Post("/podcasts/{id}/rss-health", s.runPodcastRSSHealth)
+			r.Get("/podcasts/{id}/analytics", s.podcastAnalytics)
 			r.Get("/podcasts/{id}/tenants", s.podcastTenants)
 			r.With(s.requireRoles(roleSuper)).Put("/podcasts/{id}/tenants", s.setPodcastTenants)
 			r.With(s.requireRoles(roleSuper, roleTenantAdmin)).Put("/podcasts/{id}/tenants/{tenantID}", s.setTenantOverride)
@@ -160,6 +175,10 @@ func (s *Server) Router() http.Handler {
 			r.Post("/episodes/{id}/audio/retry", s.retryAudio)
 			r.Post("/episodes/{id}/transcript/generate", s.generateTranscript)
 			r.Post("/episodes/{id}/preview-token", s.previewToken)
+
+			r.Post("/studio/article-to-podcast", s.studioArticleToPodcast)
+			r.Post("/studio/video-to-podcast", s.studioVideoToPodcast)
+			r.Get("/studio/jobs/{id}", s.studioGetJob)
 
 			r.Post("/uploads", s.initUpload)
 			r.Post("/uploads/{id}/complete", s.completeUpload)
@@ -180,6 +199,13 @@ func (s *Server) Router() http.Handler {
 			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Post("/collections", s.createCollection)
 			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Put("/collections/{id}", s.updateCollection)
 			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Delete("/collections/{id}", s.deleteCollection)
+
+			r.Get("/articles", s.listArticles)
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Post("/articles", s.createArticle)
+			r.Get("/articles/{id}", s.getArticle)
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Put("/articles/{id}", s.updateArticle)
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Delete("/articles/{id}", s.deleteArticle)
+			r.With(s.requireRoles(roleSuper, roleTenantAdmin, roleEditor)).Post("/articles/{id}/publish", s.publishArticle)
 
 			r.Get("/platforms", s.listPlatforms)
 			r.With(s.requireRoles(roleSuper)).Post("/platforms", s.createPlatform)

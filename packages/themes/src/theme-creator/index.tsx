@@ -7,7 +7,7 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, episodeHref, episodeLabel, formatDate, formatDuration, hostHref, plural, podcastHref,
   categoryHref, collectionHref,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { CreatorPlayer } from './Player';
 
 /** "A", "A & B", "A, B & C" */
@@ -96,7 +96,7 @@ function Layout({ site, children }: LayoutProps) {
           </div>
           <SocialLinks links={site.branding.social_links} className="tc-social tc-social--big" />
         </div>
-        <p className="tc-footer__legal">{footerText(site)}</p>
+        <p className="tc-footer__legal">{footerText(site)}<PoweredBy site={site} /></p>
       </footer>
       <CreatorPlayer site={site} />
     </div>

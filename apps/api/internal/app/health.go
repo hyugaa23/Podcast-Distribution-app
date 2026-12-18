@@ -42,6 +42,12 @@ func (a *App) CheckRSSHealth(ctx context.Context, podcastID int64) (*RSSHealth, 
 		h.Checks = append(h.Checks, HealthCheck{Key: key, Label: label, Status: status, Message: msg})
 	}
 
+	if p.Status == "DRAFT" {
+		add("status", "Podcast Status", "ok", "Podcast is in Draft mode. Publish the podcast to begin live syndication health checks.")
+		h.Status = "HEALTHY"
+		return h, nil
+	}
+
 	// RSS reachable: try the public URL; fall back to direct generation for local/dev hosts.
 	var feed []byte
 	client := util.SafeHTTPClient(15*time.Second, false)

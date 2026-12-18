@@ -233,12 +233,33 @@ func SniffImage(head []byte) string {
 // ---------------------------------------------------------------------------
 // User agent parsing for analytics (devices, browsers, OS).
 
+// IsIABBot checks User-Agent against IAB Tech Lab podcast bot exclusion patterns.
+func IsIABBot(ua string) bool {
+	l := strings.ToLower(ua)
+	if l == "" {
+		return false
+	}
+	botPatterns := []string{
+		"bot", "spider", "crawl", "slurp", "googlebot", "applebot", "bingbot",
+		"duckduckbot", "baiduspider", "yandexbot", "sogou", "exabot", "facebookexternalhit",
+		"facebot", "ia_archiver", "curl", "wget", "python-requests", "aiohttp", "httpx",
+		"go-http-client", "headlesschrome", "phantomjs", "bytespider", "feedfetcher",
+		"mediapartners", "postman", "insomnia", "screaming frog", "petalbot", "prerender",
+	}
+	for _, p := range botPatterns {
+		if strings.Contains(l, p) {
+			return true
+		}
+	}
+	return false
+}
+
 func ParseUA(ua string) (device, browser, os string) {
 	l := strings.ToLower(ua)
 	switch {
 	case l == "":
 		device = "Unknown"
-	case strings.Contains(l, "bot") || strings.Contains(l, "spider") || strings.Contains(l, "crawl"):
+	case IsIABBot(ua):
 		device = "Bot"
 	case strings.Contains(l, "ipad") || strings.Contains(l, "tablet") || (strings.Contains(l, "android") && !strings.Contains(l, "mobile")):
 		device = "Tablet"

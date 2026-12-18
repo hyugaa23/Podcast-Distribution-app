@@ -1,7 +1,32 @@
 /* Shared base styles for every theme. Themes are scoped under .t-{key} and override these. */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) #080c14;
+}
 body { margin: 0; }
+
+/* Custom sleek modern scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080c14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  border: 2px solid #080c14;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+::-webkit-scrollbar-corner {
+  background: #080c14;
+}
 img, svg, video { max-width: 100%; display: block; }
 img { height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -91,9 +116,34 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 
 /* Breadcrumbs, pagination, tags, topics, FAQ */
 .pe-crumbs ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 16px; font-size: .85rem; color: var(--c-muted); }
+.pe-crumbs li { min-width: 0; }
 .pe-crumbs li + li::before { content: '/'; margin-right: 6px; opacity: .6; }
 .pe-crumbs a { text-decoration: none; }
 .pe-crumbs a:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .pe-crumbs ol {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .pe-crumbs ol::-webkit-scrollbar { display: none; }
+  .pe-crumbs li { flex-shrink: 0; white-space: nowrap; }
+  .pe-crumbs li a,
+  .pe-crumbs li span {
+    display: inline-block;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .pe-crumbs li:last-child a,
+  .pe-crumbs li:last-child span {
+    max-width: 160px;
+  }
+}
 .pe-pagination { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 32px 0; }
 .pe-pagination a, .pe-pagination span { padding: 8px 14px; border-radius: var(--radius); text-decoration: none; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .pe-pagination span[aria-current] { background: var(--c-primary); color: var(--c-on-primary); border-color: var(--c-primary); }

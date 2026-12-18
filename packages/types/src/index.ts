@@ -313,3 +313,21 @@ export type AnalyticsEventType =
   | 'PAUSE'
   | 'SEEK'
   | 'DOWNLOAD';
+
+export interface Article {
+  id: number;
+  tenant_id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  cover_image_url: string;
+  author_id: number | null;
+  author_name: string;
+  status: 'DRAFT' | 'PUBLISHED' | 'SCHEDULED' | 'ARCHIVED';
+  tags: string[];
+  featured: boolean;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

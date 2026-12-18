@@ -259,6 +259,14 @@ func (s *Server) createEpisode(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(strings.ToLower(strings.Split(audioURL, "?")[0]), ".m4a") {
 			mime = "audio/x-m4a"
 		}
+		if audioSize == 0 {
+			if probedSize, probedMime := probeAudioURL(r.Context(), s.App.HTTP, audioURL); probedSize > 0 {
+				audioSize = probedSize
+				if probedMime != "" {
+					mime = probedMime
+				}
+			}
+		}
 	}
 	tFormat, transcript := "", ""
 	if in.Transcript != nil {
@@ -363,6 +371,35 @@ func (s *Server) getEpisode(w http.ResponseWriter, r *http.Request) {
 }
 
 // listEpisodes lists episodes across all podcasts in scope (admin episodes screen).
+func probeAudioURL(ctx context.Context, client *http.Client, audioURL string) (int64, string) {
+	if client == nil || audioURL == "" {
+		return 0, ""
+	}
+	ctxTimeout, cancel := context.WithTimeout(ctx, 4*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctxTimeout, http.MethodHead, audioURL, nil)
+	if err != nil {
+		return 0, ""
+	}
+	req.Header.Set("User-Agent", "PodcastEngine-AudioProbe/1.0")
+	resp, err := client.Do(req)
+	if err != nil {
+		return 0, ""
+	}
+	defer resp.Body.Close()
+
+	var sz int64
+	var mime string
+	if resp.ContentLength > 0 {
+		sz = resp.ContentLength
+	}
+	ct := resp.Header.Get("Content-Type")
+	if ct != "" && (strings.Contains(ct, "audio") || strings.Contains(ct, "octet-stream")) {
+		mime = strings.TrimSpace(strings.Split(ct, ";")[0])
+	}
+	return sz, mime
+}
+
 func (s *Server) listEpisodes(w http.ResponseWriter, r *http.Request) {
 	p := principal(r)
 	page, per, offset := pagination(r, 25, 200)
@@ -468,6 +505,16 @@ func (s *Server) updateEpisode(w http.ResponseWriter, r *http.Request) {
 		m := "audio/mpeg"
 		if *in.AudioURL == "" {
 			m = ""
+		} else if strings.HasSuffix(strings.ToLower(strings.Split(*in.AudioURL, "?")[0]), ".m4a") {
+			m = "audio/x-m4a"
+		}
+		if *in.AudioURL != "" && (in.AudioSize == nil || *in.AudioSize == 0) {
+			if probedSize, probedMime := probeAudioURL(r.Context(), s.App.HTTP, *in.AudioURL); probedSize > 0 {
+				in.AudioSize = &probedSize
+				if probedMime != "" {
+					m = probedMime
+				}
+			}
 		}
 		mime = &m
 	}

@@ -14,6 +14,7 @@ export const Icons = {
   episodes: (p: P) => <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="m10 8.5 5 3.5-5 3.5z" /></svg>,
   hosts: (p: P) => <svg {...base(p)}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7" /><path d="M18.5 14a6 6 0 0 1 3 6" /></svg>,
   collections: (p: P) => <svg {...base(p)}><path d="M4 6h16" /><path d="M6 3h12" /><rect x="3" y="9" width="18" height="12" rx="2" /></svg>,
+  blog: (p: P) => <svg {...base(p)}><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" /><path d="M8 7h8" /><path d="M8 11h8" /><path d="M8 15h5" /></svg>,
   categories: (p: P) => <svg {...base(p)}><path d="M12 3 2 8l10 5 10-5z" /><path d="m2 13 10 5 10-5" /><path d="m2 18 10 5 10-5" opacity=".5" /></svg>,
   imports: (p: P) => <svg {...base(p)}><path d="M7 3v14" /><path d="m3 13 4 4 4-4" /><path d="M17 21V7" /><path d="m21 11-4-4-4 4" /></svg>,
   distribution: (p: P) => <svg {...base(p)}><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8a6 6 0 0 1 0 8.4" /><path d="M7.8 16.2a6 6 0 0 1 0-8.4" /><path d="M19 5a10 10 0 0 1 0 14" /><path d="M5 19A10 10 0 0 1 5 5" /></svg>,

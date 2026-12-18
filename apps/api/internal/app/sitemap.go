@@ -15,7 +15,7 @@ import (
 )
 
 // Sitemap segments (PRD §36).
-var SitemapSegments = []string{"pages", "podcasts", "episodes", "categories", "hosts", "collections"}
+var SitemapSegments = []string{"pages", "podcasts", "episodes", "categories", "hosts", "collections", "articles"}
 
 type sitemapURL struct {
 	Loc     string
@@ -123,8 +123,18 @@ func (a *App) sitemapURLs(ctx context.Context, tenantID int64, base, segment str
 	switch segment {
 	case "pages":
 		now := time.Now()
-		for _, p := range []struct{ path, prio string }{{"/", "1.0"}, {"/podcasts", "0.8"}, {"/episodes", "0.8"},
-			{"/categories", "0.6"}, {"/hosts", "0.5"}, {"/collections", "0.5"}, {"/about", "0.3"}} {
+		staticPages := []struct{ path, prio string }{
+			{"/", "1.0"}, {"/podcasts", "0.8"}, {"/episodes", "0.8"}, {"/blog", "0.8"},
+			{"/categories", "0.6"}, {"/hosts", "0.5"}, {"/collections", "0.5"}, {"/about", "0.3"},
+		}
+		if strings.Contains(base, "podcastdistribution.") {
+			staticPages = append(staticPages,
+				struct{ path, prio string }{"/rss-checker", "0.9"},
+				struct{ path, prio string }{"/for-agencies", "0.9"},
+				struct{ path, prio string }{"/compare", "0.8"},
+			)
+		}
+		for _, p := range staticPages {
 			urls = append(urls, sitemapURL{Loc: base + p.path, LastMod: &now, Freq: "daily", Prio: p.prio})
 		}
 	case "podcasts":
@@ -146,6 +156,9 @@ func (a *App) sitemapURLs(ctx context.Context, tenantID int64, base, segment str
 	case "collections":
 		return urls, collect(`SELECT slug, updated_at FROM collections WHERE tenant_id=$1 AND is_published ORDER BY sort_order`,
 			"/collection/", "weekly", "0.6", tenantID)
+	case "articles":
+		return urls, collect(`SELECT slug, updated_at FROM articles WHERE tenant_id=$1 AND status='PUBLISHED' ORDER BY published_at DESC NULLS LAST`,
+			"/blog/", "weekly", "0.7", tenantID)
 	default:
 		return nil, fmt.Errorf("unknown sitemap segment")
 	}

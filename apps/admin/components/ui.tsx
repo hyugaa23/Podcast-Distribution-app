@@ -161,7 +161,8 @@ const STATUS_TONE: Record<string, string> = {
   DISCOVERY_PENDING: 'purple', PAUSED: 'gray', UNAVAILABLE: 'gray',
   FAILED: 'red', REJECTED: 'red', ACTION_REQUIRED: 'red', ERROR: 'red', CRITICAL: 'red', MISCONFIGURED: 'red', error: 'red', critical: 'red',
 };
-const STATUS_ICON: Record<string, string> = { LIVE: '✓', PUBLISHED: '✓', PENDING: '⏳', PENDING_REVIEW: '⏳', ACTION_REQUIRED: '⚠', FAILED: '✕', REJECTED: '✕', SUBMITTED: '↗', CRITICAL: '⚠', DISCOVERY_PENDING: '🔍', PAUSED: '⏸', UNAVAILABLE: '✗' };
+const STATUS_ICON: Record<string, string> = { LIVE: '✓', PUBLISHED: '✓', PENDING: '•', PENDING_REVIEW: '•', ACTION_REQUIRED: '!', FAILED: '✕', REJECTED: '✕', SUBMITTED: '↗', CRITICAL: '!', DISCOVERY_PENDING: '•', PAUSED: '||', UNAVAILABLE: '✗' };
+
 
 /** Status badge — always text + icon, never colour alone (PRD §82). */
 export function Badge({ status, children }: { status: string; children?: ReactNode }) {

@@ -48,7 +48,8 @@ export default function PodcastDistributionPage() {
           </p>
           <Progress value={data.progress_percent} label="Platforms live" />
           <p className="small muted" style={{ marginBottom: 0 }}>
-            <strong>{data.progress_percent}%</strong> live{issues.length > 0 && <> · <span style={{ color: 'var(--red)' }}>⚠ {issues.length} need attention</span></>}
+            <strong>{data.progress_percent}%</strong> live{issues.length > 0 && <> · <span style={{ color: 'var(--red)' }}>({issues.length} need attention)</span></>}
+
           </p>
         </Card>
         <ReadinessCard rd={rd} />

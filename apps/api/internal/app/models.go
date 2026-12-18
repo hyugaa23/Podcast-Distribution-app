@@ -419,6 +419,31 @@ type Collection struct {
 	PodcastIDs  []int64   `json:"podcast_ids" db:"podcast_ids"`
 }
 
+type Article struct {
+	ID            int64      `json:"id" db:"id"`
+	TenantID      int64      `json:"tenant_id" db:"tenant_id"`
+	Title         string     `json:"title" db:"title"`
+	Slug          string     `json:"slug" db:"slug"`
+	Excerpt       string     `json:"excerpt" db:"excerpt"`
+	Content       string     `json:"content" db:"content"`
+	CoverImageURL string     `json:"cover_image_url" db:"cover_image_url"`
+	AuthorID      *int64     `json:"author_id" db:"author_id"`
+	AuthorName    string     `json:"author_name" db:"author_name"`
+	Status        string     `json:"status" db:"status"`
+	Tags          []string   `json:"tags" db:"tags"`
+	Featured      bool       `json:"featured" db:"featured"`
+	PublishedAt   *time.Time `json:"published_at" db:"published_at"`
+	CreatedAt     time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at" db:"updated_at"`
+}
+
+const ArticleSelect = `SELECT a.id, a.tenant_id, a.title, a.slug, a.excerpt, a.content,
+	a.cover_image_url, a.author_id,
+	COALESCE(NULLIF(a.author_name, ''), u.name, 'Editorial Team') AS author_name,
+	a.status, a.tags, a.featured, a.published_at, a.created_at, a.updated_at
+	FROM articles a
+	LEFT JOIN users u ON u.id = a.author_id`
+
 type Notification struct {
 	ID        int64     `json:"id" db:"id"`
 	TenantID  *int64    `json:"tenant_id" db:"tenant_id"`

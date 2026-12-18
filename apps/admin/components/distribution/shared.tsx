@@ -14,13 +14,14 @@ export const statusLabel = (s: string) => s.replace(/_/g, ' ').toLowerCase().rep
 /** Leading symbol used in the PRD §24 dashboard (✓ live, ⏳ in progress, ⚠ issue, • not started). */
 export function statusSymbol(s: DistStatus): string {
   if (s === 'LIVE') return '✓';
-  if (isIssue(s)) return '⚠';
-  if (s === 'SUBMITTED' || s === 'PENDING' || s === 'PENDING_REVIEW' || s === 'READY') return '⏳';
-  if (s === 'DISCOVERY_PENDING') return '🔍';
-  if (s === 'PAUSED') return '⏸';
+  if (isIssue(s)) return '!';
+  if (s === 'SUBMITTED' || s === 'PENDING' || s === 'PENDING_REVIEW' || s === 'READY') return '•';
+  if (s === 'DISCOVERY_PENDING') return '•';
+  if (s === 'PAUSED') return '||';
   if (s === 'UNAVAILABLE') return '✗';
   return '•';
 }
+
 
 export function PlatformName({ name, color }: { name: string; color?: string }) {
   return <span><span className="platform-dot" style={{ background: color || '#94a3b8' }} aria-hidden="true" />{name}</span>;

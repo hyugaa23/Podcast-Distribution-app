@@ -92,6 +92,24 @@ export interface Readiness {
 
 export interface Collection { id: number; tenant_id: number; title: string; slug: string; description: string; cover_url: string; is_published: boolean; sort_order: number; podcast_ids: number[] }
 
+export interface Article {
+  id: number;
+  tenant_id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  cover_image_url: string;
+  author_id: number | null;
+  author_name: string;
+  status: 'DRAFT' | 'PUBLISHED' | 'SCHEDULED' | 'ARCHIVED';
+  tags: string[];
+  featured: boolean;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Notification { id: number; tenant_id: number | null; type: string; severity: 'info' | 'success' | 'warning' | 'error'; title: string; message: string; link: string; created_at: string; read: boolean }
 
 export interface KV { key: string; label: string; value: number }

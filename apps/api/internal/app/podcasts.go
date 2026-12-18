@@ -301,11 +301,22 @@ func (a *App) CanonicalBase(ctx context.Context, p *Podcast, tenantID int64) str
 
 // FeedURL is the permanent public RSS URL submitted to directories.
 func (a *App) FeedURL(ctx context.Context, p *Podcast) string {
-	base := a.Cfg.WebInternalURL
+	base := ""
 	if t := a.CanonicalTenantID(ctx, p); t != 0 {
 		base = a.SiteBaseURL(ctx, t)
 	}
-	return base + "/feed/" + p.Slug + ".xml"
+	if base == "" || strings.Contains(base, "127.0.0.1") || strings.Contains(base, "localhost") {
+		var primaryDomain string
+		a.DB.QueryRow(ctx, `SELECT domain FROM domains WHERE is_primary ORDER BY id LIMIT 1`).Scan(&primaryDomain)
+		if primaryDomain != "" {
+			base = "https://" + primaryDomain
+		} else if a.Cfg.PlatformCNAMETarget != "" {
+			base = "https://" + a.Cfg.PlatformCNAMETarget
+		} else if base == "" {
+			base = a.Cfg.WebInternalURL
+		}
+	}
+	return strings.TrimRight(base, "/") + "/feed/" + p.Slug + ".xml"
 }
 
 // BuildFeed generates the RSS XML for a podcast (cacheable, stable, permanent GUIDs; PRD §116).
@@ -318,9 +329,20 @@ func (a *App) BuildFeed(ctx context.Context, podcastID int64) ([]byte, *Podcast,
 	if b, ok := a.Cache.GetBytes(ctx, key); ok {
 		return b, p, nil
 	}
-	base := a.Cfg.WebInternalURL
+	base := ""
 	if t := a.CanonicalTenantID(ctx, p); t != 0 {
 		base = a.SiteBaseURL(ctx, t)
+	}
+	if base == "" || strings.Contains(base, "127.0.0.1") || strings.Contains(base, "localhost") {
+		var primaryDomain string
+		a.DB.QueryRow(ctx, `SELECT domain FROM domains WHERE is_primary ORDER BY id LIMIT 1`).Scan(&primaryDomain)
+		if primaryDomain != "" {
+			base = "https://" + primaryDomain
+		} else if a.Cfg.PlatformCNAMETarget != "" {
+			base = "https://" + a.Cfg.PlatformCNAMETarget
+		} else if base == "" {
+			base = a.Cfg.WebInternalURL
+		}
 	}
 	podcastURL := base + "/podcast/" + p.Slug
 	if p.WebsiteURL != "" {

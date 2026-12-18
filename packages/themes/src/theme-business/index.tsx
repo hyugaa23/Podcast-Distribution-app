@@ -13,6 +13,15 @@ import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts
 import { BusinessPlayer } from './Player';
 import { TrialModal } from './TrialModal';
 import { SearchModal } from './SearchModal';
+import { FeedbackModal } from './FeedbackModal';
+import { PodcastEngineLogo } from './PodcastEngineLogo';
+import {
+  BoltIcon, GlobeIcon, RssIcon, ChartBarIcon, DocumentTextIcon, UsersIcon,
+  FolderIcon, TargetIcon, TagIcon, ShieldCheckIcon, CloudUploadIcon, BroadcastIcon,
+  TrendingUpIcon, MicIcon, LinkIcon, CogIcon, CheckIcon, PlayIcon, PrevIcon,
+  NextIcon, HeartIcon, AppleIcon,
+} from './Icons';
+
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -72,10 +81,11 @@ function Layout({ site, children }: LayoutProps) {
   const nav: NavItem[] = isSaaS
     ? [
         { label: 'Features', href: '/#features', type: 'custom', enabled: true },
-        { label: 'Platforms', href: '/#platforms', type: 'custom', enabled: true },
-        { label: 'How It Works', href: '/#how-it-works', type: 'custom', enabled: true },
+        { label: 'Directories', href: '/platforms', type: 'custom', enabled: true },
         { label: 'Live Shows', href: '/#live-shows', type: 'custom', enabled: true },
         { label: 'Pricing', href: '/#pricing', type: 'custom', enabled: true },
+        { label: 'RSS Checker', href: '/rss-checker', type: 'custom', enabled: true },
+        { label: 'Blog', href: '/blog', type: 'custom', enabled: true },
         { label: 'FAQ', href: '/#faq', type: 'custom', enabled: true },
       ]
     : navItems(site);
@@ -85,17 +95,7 @@ function Layout({ site, children }: LayoutProps) {
         <div className="tb-header__inner">
           <a href="/" className="tb-brand" aria-label={`${name} home`}>
             {isSaaS ? (
-              <span className="tb-saas-logo">
-                <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-saas-logo__icon" aria-hidden="true">
-                  <rect x="2" y="9" width="3.5" height="10" rx="1.75" fill="#38bdf8" />
-                  <rect x="8" y="5" width="3.5" height="18" rx="1.75" fill="#2563eb" />
-                  <rect x="14" y="2" width="3.5" height="24" rx="1.75" fill="#38bdf8" />
-                  <rect x="20" y="8" width="3.5" height="12" rx="1.75" fill="#2563eb" />
-                </svg>
-                <span className="tb-saas-logo__text">
-                  Podcast Engine<span className="tb-saas-logo__tm">™</span>
-                </span>
-              </span>
+              <PodcastEngineLogo size="md" />
             ) : site.branding.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={site.branding.logo_url} alt={name} className="tb-brand__logo" />
@@ -118,9 +118,6 @@ function Layout({ site, children }: LayoutProps) {
                 <li key={n.href + n.label}>
                   <a href={n.href} {...extLink(n.external)}>
                     {n.label}
-                    {isSaaS && n.label === 'Platforms' && (
-                      <span className="tb-nav-badge">12 Directories</span>
-                    )}
                   </a>
                 </li>
               ))}
@@ -134,14 +131,14 @@ function Layout({ site, children }: LayoutProps) {
                   className="tb-search-trigger"
                   data-open-search="true"
                   aria-label="Quick search"
-                  title="Search platform or type 'admin' (Ctrl+K)"
+                  title="Quick search (Ctrl+K)"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
                   <span className="tb-search-trigger__text">Search…</span>
-                  <kbd className="tb-search-trigger__kbd">⌘K</kbd>
+                  <kbd className="tb-search-trigger__kbd">Ctrl+K</kbd>
                 </button>
                 <a className="tb-btn tb-btn--sm tb-btn--primary-saas tb-header__cta" href="#get-started" data-open-trial="true">Start Free Trial</a>
               </>
@@ -177,14 +174,23 @@ function Layout({ site, children }: LayoutProps) {
               </ul>
             </nav>
           </div>
-          <div className="tb-footer__bar">
+          <div className="tb-footer__bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <p>{footerText(site)}</p>
+            <a
+              href="https://podcastdistribution.net/?utm_source=tenant_footer&utm_medium=powered_by#get-started"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontSize: '0.8rem', opacity: 0.72, textDecoration: 'none', color: 'inherit' }}
+            >
+              Powered by <strong>Podcast Engine™</strong>
+            </a>
           </div>
         </footer>
       )}
 
       {isSaaS && <TrialModal />}
       {isSaaS && <SearchModal />}
+      {isSaaS && <FeedbackModal />}
       <BusinessPlayer site={site} />
     </div>
   );
@@ -483,26 +489,26 @@ function SaaSFooter() {
       <div className="tb-saas-footer__inner">
         <div className="tb-saas-footer__top">
           <a href="/" className="tb-saas-logo" aria-label="Podcast Engine home">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" className="tb-saas-logo__icon" aria-hidden="true">
-              <rect x="2" y="9" width="3.5" height="10" rx="1.75" fill="#38bdf8" />
-              <rect x="8" y="5" width="3.5" height="18" rx="1.75" fill="#2563eb" />
-              <rect x="14" y="2" width="3.5" height="24" rx="1.75" fill="#38bdf8" />
-              <rect x="20" y="8" width="3.5" height="12" rx="1.75" fill="#2563eb" />
-            </svg>
-            <span className="tb-saas-logo__text">
-              Podcast Engine<span className="tb-saas-logo__tm">™</span>
-            </span>
+            <PodcastEngineLogo size="md" />
           </a>
           <nav className="tb-saas-footer__links" aria-label="Footer Nav">
             <a href="#features">Features</a>
-            <a href="#platforms">Platforms</a>
+            <a href="/platforms">83+ Directories</a>
             <a href="#how-it-works">How It Works</a>
+            <a href="#live-shows">Live Shows</a>
             <a href="#pricing">Pricing</a>
-            <a href="#features">Documentation</a>
+            <a href="/compare">Compare</a>
+            <a href="/rss-checker">Free RSS Checker</a>
+            <a href="/for-agencies">For Agencies</a>
+            <a href="/blog">Blog</a>
+            <a href="#faq">FAQ</a>
           </nav>
           <div className="tb-saas-footer__ctas">
+            <button type="button" className="tb-btn tb-btn--sm tb-btn--ghost-saas" data-open-feedback="true">
+              Bug / Feature Request
+            </button>
             <button type="button" className="tb-btn tb-btn--sm tb-btn--ghost-saas" data-open-search="true">
-              Search &amp; Quick Find
+              Search
             </button>
             <a className="tb-btn tb-btn--sm tb-btn--primary-saas" href="#get-started" data-open-trial="true">Start Free Trial</a>
           </div>
@@ -528,38 +534,50 @@ function SaaSHero() {
       <div className="tb-saas-hero-container">
         {/* Left Column: Copy & Actions */}
         <div className="tb-saas-hero-copy">
+          <div className="tb-saas-hero-proof">
+            <span className="tb-saas-hero-proof__dot" aria-hidden="true" />
+            <span>83+ Directories • Article &amp; Video to Podcast • 100/100 RSS Health</span>
+          </div>
           <h1 className="tb-saas-hero-heading" id="tb-saas-hero-title">
-            Distribute Everywhere.<br />
-            <span className="tb-saas-hero-heading--blue">Publish in One Click.</span>
+            Distribute Audio &amp; Video<br />
+            <span className="tb-saas-hero-heading--blue">Podcasts Everywhere.</span>
           </h1>
           <p className="tb-saas-hero-sub">
-            Stop wasting time uploading episodes manually to a dozen dashboards. Publish once and get your podcast on Spotify, Apple Podcasts, Amazon Music, YouTube, and 10+ directories — complete with custom domain websites, automated RSS feeds, and real-time distribution tracking.
+            Turn any article URL, document, YouTube video, or audio file into a broadcast-ready podcast in minutes. Publish once and syndicate automatically across Spotify, Apple Podcasts, Amazon Music, Audible, YouTube Music, and 80+ directories.
           </p>
 
           <div className="tb-saas-chips-grid">
             <div className="tb-saas-chip">
-              <span className="tb-saas-chip__icon" aria-hidden="true">📁</span>
+              <span className="tb-saas-chip__icon" aria-hidden="true">
+                <BroadcastIcon size={16} />
+              </span>
               <div>
-                <strong>10+</strong>
-                <small>Directories</small>
+                <strong>Global</strong>
+                <small>Syndication</small>
               </div>
             </div>
             <div className="tb-saas-chip">
-              <span className="tb-saas-chip__icon" aria-hidden="true">🎯</span>
+              <span className="tb-saas-chip__icon" aria-hidden="true">
+                <TargetIcon size={16} />
+              </span>
               <div>
                 <strong>100%</strong>
                 <small>RSS Health</small>
               </div>
             </div>
             <div className="tb-saas-chip">
-              <span className="tb-saas-chip__icon" aria-hidden="true">🏷️</span>
+              <span className="tb-saas-chip__icon" aria-hidden="true">
+                <TagIcon size={16} />
+              </span>
               <div>
                 <strong>0%</strong>
                 <small>Revenue Take</small>
               </div>
             </div>
             <div className="tb-saas-chip">
-              <span className="tb-saas-chip__icon" aria-hidden="true">🛡️</span>
+              <span className="tb-saas-chip__icon" aria-hidden="true">
+                <ShieldCheckIcon size={16} />
+              </span>
               <div>
                 <strong>Automated SSL</strong>
                 <small>Secure &amp; Reliable</small>
@@ -572,9 +590,10 @@ function SaaSHero() {
               Start Free Trial
             </a>
             <a className="tb-btn tb-btn--lg tb-btn--ghost-saas" href="#live-shows">
-              <span className="tb-play-triangle" aria-hidden="true">▶</span> Watch Demo
+              <span className="tb-play-triangle" aria-hidden="true"><PlayIcon size={11} /></span> Watch Demo
             </a>
           </div>
+
           <p className="tb-saas-hero-micro">No credit card required • Set up in minutes</p>
         </div>
 
@@ -606,23 +625,23 @@ function SaaSHero() {
                 {/* Mini Sidebar */}
                 <div className="tb-dash-sidebar">
                   <div className="tb-dash-navitem tb-dash-navitem--active">
-                    <span className="tb-dash-icon">📊</span>
+                    <span className="tb-dash-icon"><ChartBarIcon size={13} /></span>
                     <span>Dashboard</span>
                   </div>
                   <div className="tb-dash-navitem">
-                    <span className="tb-dash-icon">🎙️</span>
+                    <span className="tb-dash-icon"><MicIcon size={13} /></span>
                     <span>Episodes</span>
                   </div>
                   <div className="tb-dash-navitem">
-                    <span className="tb-dash-icon">🔗</span>
+                    <span className="tb-dash-icon"><LinkIcon size={13} /></span>
                     <span>Distribution</span>
                   </div>
                   <div className="tb-dash-navitem">
-                    <span className="tb-dash-icon">🌐</span>
+                    <span className="tb-dash-icon"><GlobeIcon size={13} /></span>
                     <span>Website</span>
                   </div>
                   <div className="tb-dash-navitem">
-                    <span className="tb-dash-icon">⚙️</span>
+                    <span className="tb-dash-icon"><CogIcon size={13} /></span>
                     <span>Settings</span>
                   </div>
                 </div>
@@ -645,24 +664,25 @@ function SaaSHero() {
                       <span>S</span>
                     </div>
                     <div className="tb-dash-plat-circle" title="Apple Podcasts" style={{ background: '#b150e2' }}>
-                      <span></span>
+                      <AppleIcon size={12} fill="#fff" />
                     </div>
                     <div className="tb-dash-plat-circle" title="YouTube Music" style={{ background: '#ff0000' }}>
-                      <span>▶</span>
+                      <PlayIcon size={9} fill="#fff" />
                     </div>
                     <div className="tb-dash-plat-circle" title="Amazon Music" style={{ background: '#00a8e1' }}>
                       <span>a</span>
                     </div>
                     <div className="tb-dash-plat-circle" title="iHeartRadio" style={{ background: '#c6002b' }}>
-                      <span>♥</span>
+                      <HeartIcon size={10} fill="#fff" />
                     </div>
                     <div className="tb-dash-plat-circle" title="Pocket Casts" style={{ background: '#f43e37' }}>
-                      <span>●</span>
+                      <span style={{ fontSize: '0.55rem' }}>●</span>
                     </div>
                     <div className="tb-dash-plat-circle tb-dash-plat-circle--more" title="More platforms">
-                      <span>+5</span>
+                      <span>+25</span>
                     </div>
                   </div>
+
 
                   {/* 2-Column Stats in Dashboard */}
                   <div className="tb-dash-stats-grid">
@@ -720,7 +740,7 @@ function SaaSHero() {
                           <span className="tb-dash-tag-live">● Live</span>
                         </li>
                       </ul>
-                      <a href="#platforms" className="tb-dash-view-link">View all platforms →</a>
+                      <span className="tb-dash-view-link" style={{ cursor: 'default' }}>Auto-synced across platforms</span>
                     </div>
                   </div>
                 </div>
@@ -742,10 +762,11 @@ function SaaSHero() {
                 </div>
               </div>
               <div className="tb-phone-controls">
-                <span>⏮</span>
-                <span className="tb-phone-play">▶</span>
-                <span>⏭</span>
+                <span><PrevIcon size={12} /></span>
+                <span className="tb-phone-play"><PlayIcon size={12} /></span>
+                <span><NextIcon size={12} /></span>
               </div>
+
             </div>
           </div>
         </div>
@@ -859,7 +880,7 @@ function DirectlyDistributeBar() {
           </div>
 
           <div className="tb-distribute-logo-item tb-distribute-more">
-            <span className="tb-distribute-more-text">+5 more</span>
+            <a href="/platforms" className="tb-distribute-more-link">+77 more directories →</a>
           </div>
         </div>
       </div>
@@ -870,32 +891,32 @@ function DirectlyDistributeBar() {
 function BentoFeatures() {
   const features = [
     {
-      icon: '⚡',
+      icon: <BoltIcon size={20} />,
       title: '1-Click Syndication',
-      desc: 'Publish to 10+ directories with a single click. No more manual uploads.',
+      desc: 'Publish across all major platforms with a single click. No more manual uploads.',
     },
     {
-      icon: '🌐',
+      icon: <GlobeIcon size={20} />,
       title: 'Custom Domain Websites',
       desc: 'Give your show a professional home with your own domain (e.g., show.com).',
     },
     {
-      icon: '📡',
+      icon: <RssIcon size={20} />,
       title: 'Automated RSS Feeds',
       desc: 'Keep your feeds updated automatically, always.',
     },
     {
-      icon: '📊',
+      icon: <ChartBarIcon size={20} />,
       title: 'IAB Analytics & Reports',
       desc: 'Get detailed audience insights with IAB-compliant statistics.',
     },
     {
-      icon: '📝',
+      icon: <DocumentTextIcon size={20} />,
       title: 'Transcripts & Show Notes',
       desc: 'Improve SEO and accessibility with automated transcripts.',
     },
     {
-      icon: '👥',
+      icon: <UsersIcon size={20} />,
       title: 'Multi-Tenant Management',
       desc: 'Manage multiple shows, clients, and team members from one dashboard.',
     },
@@ -937,19 +958,19 @@ function WorkflowSteps() {
   const steps = [
     {
       num: 1,
-      icon: '☁️',
+      icon: <CloudUploadIcon size={22} />,
       title: 'Upload Your Audio',
       desc: 'Add your episode files through our simple dashboard.',
     },
     {
       num: 2,
-      icon: '📡',
+      icon: <BroadcastIcon size={22} />,
       title: 'Generate RSS Feed',
       desc: 'We handle the technical stuff and create your optimized RSS feed.',
     },
     {
       num: 3,
-      icon: '📶',
+      icon: <TrendingUpIcon size={22} />,
       title: 'Sync & Track',
       desc: 'Your episode goes live across all platforms and you can track performance in real-time.',
     },
@@ -1020,8 +1041,11 @@ function RealAdminShowcase() {
               <div className="tb-admin-show-list">
                 {shows.map((s) => (
                   <div key={s.title} className="tb-admin-show-card">
-                    <div className="tb-admin-show-avatar">🎙️</div>
+                    <div className="tb-admin-show-avatar">
+                      <MicIcon size={16} />
+                    </div>
                     <div className="tb-admin-show-meta">
+
                       <strong>{s.title}</strong>
                       <span className="tb-admin-show-live">● {s.status}</span>
                     </div>
@@ -1035,7 +1059,7 @@ function RealAdminShowcase() {
 
         {/* Right: Copy & Live Demo Link */}
         <div className="tb-saas-admin-copy">
-          <p className="tb-saas-kicker">REAL ADMIN PANEL</p>
+          <p className="tb-saas-kicker">CREATOR DASHBOARD</p>
           <h2 className="tb-saas-sec-title" id="tb-admin-title">
             Powerful. Simple. Built for You.
           </h2>
@@ -1049,9 +1073,6 @@ function RealAdminShowcase() {
             >
               See Live Demo ↗
             </a>
-            <p className="tb-saas-admin-hint">
-              Authorized team access: use <button type="button" className="tb-inline-search-link" data-open-search="true">Quick Search (Ctrl+K)</button> and search &ldquo;admin&rdquo;.
-            </p>
           </div>
         </div>
       </div>
@@ -1069,7 +1090,7 @@ function PricingSection() {
       isPopular: false,
       features: [
         '1 show',
-        '10+ directories',
+        'Major platform syndication',
         'Basic analytics',
         'Email support',
       ],
@@ -1084,7 +1105,7 @@ function PricingSection() {
       isPopular: true,
       features: [
         'Up to 5 shows',
-        '10+ directories',
+        'Major platform syndication',
         'IAB analytics',
         'Custom domain',
         'Priority support',
@@ -1100,12 +1121,12 @@ function PricingSection() {
       isPopular: false,
       features: [
         'Unlimited shows',
-        '10+ directories',
+        'Major platform syndication',
         'Advanced analytics',
         'Multi-tenant management',
         'Dedicated support',
       ],
-      btnText: 'Contact Sales',
+      btnText: 'Start Enterprise Trial',
       isPrimary: false,
     },
   ];
@@ -1119,7 +1140,7 @@ function PricingSection() {
             <p className="tb-pricing-kicker">SIMPLE, TRANSPARENT PRICING</p>
             <h2 className="tb-pricing-h2" id="tb-price-title">Plans for Every Stage</h2>
             <p className="tb-pricing-lead">
-              Whether you're just starting or managing multiple shows, we have a plan that fits your needs. All plans include core features and 10+ directory distribution.
+              Whether you're just starting or managing multiple shows, we have a plan that fits your needs. All plans include core features and full distribution.
             </p>
           </div>
 
@@ -1140,8 +1161,9 @@ function PricingSection() {
                 <ul className="tb-price-card__features" aria-label={`${p.name} features`}>
                   {p.features.map((f) => (
                     <li key={f}>
-                      <span className="tb-price-check" aria-hidden="true">✓</span> {f}
+                      <span className="tb-price-check" aria-hidden="true"><CheckIcon size={12} /></span> {f}
                     </li>
+
                   ))}
                 </ul>
                 <a
@@ -1171,6 +1193,7 @@ function LiveShowsShowcase({ home }: HomeProps) {
   const showDesc = p?.short_description || p?.description || 'Calderstone Research presents comprehensive market insights and remodeling contractor spotlights in New Braunfels.';
   const showHref = p ? podcastHref(p) : '/podcast/best-remodeling-company-in-new-braunfels-for-2026';
   const artworkUrl = p?.artwork_url || latest?.artwork_url;
+  const feedUrl = p?.slug ? `https://podcastdistribution.net/feed/${p.slug}.xml` : 'https://podcastdistribution.net/feed/best-remodeling-company-new-braunfels-2026.xml';
 
   return (
     <section className="tb-saas-shows-section" id="live-shows" aria-labelledby="tb-shows-title">
@@ -1249,8 +1272,9 @@ function LiveShowsShowcase({ home }: HomeProps) {
 
             <div className="tb-showcase-rss-box">
               <span className="tb-rss-label">Canonical RSS Feed:</span>
-              <code className="tb-rss-code">https://podcastdistribution.net/feed/best-remodeling-company-new-braunfels-2026.xml</code>
-              <span className="tb-rss-check">✓ W3C &amp; Apple Podcasts Validated</span>
+              <code className="tb-rss-code">{feedUrl}</code>
+              <span className="tb-rss-check"><CheckIcon size={12} style={{ display: 'inline-block', verticalAlign: 'middle', marginRight: 4 }} /> W3C &amp; Apple Podcasts Validated</span>
+
             </div>
           </div>
         </div>
@@ -1262,7 +1286,7 @@ function LiveShowsShowcase({ home }: HomeProps) {
 function PlatformMetrics() {
   const stats = [
     { num: '100%', label: 'RSS Health' },
-    { num: '12+', label: 'Directories' },
+    { num: 'Global', label: 'Audience Reach' },
     { num: '99.9%', label: 'Uptime' },
     { num: '0%', label: 'Revenue Take' },
   ];
@@ -1290,8 +1314,8 @@ function PlatformMetrics() {
 function FAQSection() {
   const faqs = [
     {
-      q: 'How does the 10+ directory distribution work?',
-      a: 'When you publish an episode in Podcast Engine, our automated syndication engine updates your RSS feed and pings Apple Podcasts, Spotify, Amazon Music, and all major directories via standard WebSub protocols. Your episode appears everywhere automatically within minutes.',
+      q: 'How does podcast distribution work?',
+      a: 'When you publish an episode in Podcast Engine, our automated syndication engine updates your RSS feed and syncs your show to Apple Podcasts, Spotify, Amazon Music, and all major directories. Your episode appears everywhere automatically within minutes.',
     },
     {
       q: 'Can I use my own domain name?',
@@ -1361,11 +1385,59 @@ function FinalCTABanner() {
   );
 }
 
+function ContentToPodcastShowcase() {
+  return (
+    <section className="tb-studio-showcase" aria-labelledby="tb-studio-showcase-title">
+      <div className="tb-studio-showcase__inner">
+        <div className="tb-studio-showcase__head">
+          <span className="tb-studio-kicker">ALL-IN-ONE CREATOR STUDIO</span>
+          <h2 id="tb-studio-showcase-title" className="tb-studio-h2">
+            Every Format Into a Live Podcast — Faster Than Any Hosting Tool
+          </h2>
+          <p className="tb-studio-sub">
+            Go beyond basic MP3 hosting. Convert articles, PDFs, YouTube videos, or raw uploads straight into normalized RSS episodes, and track every single directory live.
+          </p>
+        </div>
+
+        <div className="tb-studio-grid">
+          <article className="tb-studio-card">
+            <span className="tb-studio-tag">ARTICLE → PODCAST</span>
+            <h3>Submit Article URL or Upload Docs</h3>
+            <p>
+              Paste any blog or research URL—or upload <code>.docx</code>, <code>.pdf</code>, or <code>.txt</code>—and generate natural multi-voice neural audio with clean show notes ready to publish.
+            </p>
+            <a href="#get-started" data-open-trial="true" className="tb-studio-link">Try Article Studio →</a>
+          </article>
+
+          <article className="tb-studio-card">
+            <span className="tb-studio-tag tb-studio-tag--purple">VIDEO → PODCAST</span>
+            <h3>YouTube URL or Video Upload</h3>
+            <p>
+              Drop a YouTube link or upload <code>.mp4</code>, <code>.mov</code>, or <code>.webm</code> video files. Podcast Engine automatically extracts studio-grade MP3 audio, title, and metadata.
+            </p>
+            <a href="#get-started" data-open-trial="true" className="tb-studio-link">Extract Video Audio →</a>
+          </article>
+
+          <article className="tb-studio-card">
+            <span className="tb-studio-tag tb-studio-tag--green">83+ SITES</span>
+            <h3>Full Directory Visibility &amp; Tracking</h3>
+            <p>
+              See every directory where your podcast is listed—from Spotify, Apple Podcasts, and Amazon Music to Overcast, Pocket Casts, and TuneIn—with real-time status tracking.
+            </p>
+            <a href="/platforms" className="tb-studio-link">Explore all 83+ sites →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SaaSHome(props: HomeProps) {
   return (
     <div className="tb-saas-page">
       <SaaSHero />
       <DirectlyDistributeBar />
+      <ContentToPodcastShowcase />
       <BentoFeatures />
       <WorkflowSteps />
       <RealAdminShowcase />
@@ -1413,6 +1485,7 @@ function PodcastPage({ site, page }: PodcastPageProps) {
           <ol>
             <li><a href="/">Home</a></li>
             <li><a href="/podcasts">Podcasts</a></li>
+            {cats[0] && <li><a href={categoryHref(cats[0].slug)}>{cats[0].name}</a></li>}
             <li><span aria-current="page">{p.title}</span></li>
           </ol>
         </nav>

@@ -30,6 +30,25 @@ export function footerText(site: Site): string {
   return site.branding.footer_text || `© ${new Date().getFullYear()} ${site.tenant.name}`;
 }
 
+export function PoweredBy({ site }: { site: Site }) {
+  const isSaaS =
+    site.tenant?.slug === 'podcastdistribution' ||
+    Boolean(site.primary_domain && site.primary_domain.includes('podcastdistribution')) ||
+    Boolean(site.tenant?.name?.includes('Podcast Engine'));
+  if (isSaaS) return null;
+  const campaign = encodeURIComponent(site.theme?.key || 'tenant');
+  return (
+    <a
+      href={`https://podcastdistribution.net/?utm_source=tenant_footer&utm_medium=powered_by&utm_campaign=${campaign}#get-started`}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ fontSize: '0.78rem', opacity: 0.72, textDecoration: 'none', color: 'inherit', marginLeft: 8 }}
+    >
+      · Powered by <strong>Podcast Engine™</strong>
+    </a>
+  );
+}
+
 /** Simple deterministic gradient for a podcast without banner art. */
 export function gradientFor(seed: number, a: string, b: string): string {
   const angle = (seed * 47) % 360;

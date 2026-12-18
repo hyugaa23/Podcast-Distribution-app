@@ -8,7 +8,7 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, episodeHref, episodeLabel, formatDate, formatDuration, hostHref, podcastHref,
   categoryHref, collectionHref, plural,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { MinimalPlayer } from './Player';
 
 function Layout({ site, children }: LayoutProps) {
@@ -45,7 +45,7 @@ function Layout({ site, children }: LayoutProps) {
       <footer className="tm-footer">
         {site.branding.tagline && <p>{site.branding.tagline}</p>}
         <SocialLinks links={site.branding.social_links} className="tm-footer__social" />
-        <p className="tm-muted">{footerText(site)}</p>
+        <p className="tm-muted">{footerText(site)}<PoweredBy site={site} /></p>
       </footer>
       <MinimalPlayer site={site} />
     </div>

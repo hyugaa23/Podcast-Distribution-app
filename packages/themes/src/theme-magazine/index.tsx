@@ -8,7 +8,7 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, categoryHref, collectionHref, episodeHref, episodeLabel, formatDate, formatDuration,
   hostHref, plural, podcastHref,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { MagazinePlayer } from './Player';
 
 /* ------------------------------------------------------------------ helpers */
@@ -102,7 +102,7 @@ function Layout({ site, children }: LayoutProps) {
             </ul>
           </nav>
           <SocialLinks links={site.branding.social_links} className="tz-foot__social" />
-          <p className="tz-foot__legal">{footerText(site)}</p>
+          <p className="tz-foot__legal">{footerText(site)}<PoweredBy site={site} /></p>
         </div>
       </footer>
       <MagazinePlayer site={site} />

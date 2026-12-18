@@ -139,7 +139,7 @@ export default function EpisodeEditorPage() {
     if (r !== undefined) reload();
   };
   const preview = async () => {
-    const w = window.open('', '_blank');
+    const w = window.open('about:blank', '_blank');
     try {
       if (dirty && !(await save(true))) { w?.close(); return; }
       const r = await post<{ token: string; url: string }>(`/episodes/${ep.id}/preview-token`);
@@ -291,8 +291,11 @@ export default function EpisodeEditorPage() {
                       <Input label="Date" type="date" value={sched.date} onChange={(e) => setSched({ ...sched, date: e.target.value })} />
                       <Input label="Time" type="time" value={sched.time} onChange={(e) => setSched({ ...sched, time: e.target.value })} />
                     </div>
-                    <p className="hint" style={{ marginBottom: 8 }}>Interpreted in the site’s timezone: <strong>{tz}</strong>.</p>
-                    <Button onClick={schedule} loading={busy} disabled={!sched.date}>⏰ Schedule</Button>
+                    <p className="hint" style={{ marginBottom: 8 }}>
+                      Site timezone: <strong>{tz}</strong> (Browser: <strong>{typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Local'}</strong>). Interpreted and converted to UTC automatically.
+                    </p>
+                    <Button onClick={schedule} loading={busy} disabled={!sched.date}>Schedule</Button>
+
                   </fieldset>
                 )}
               </div>

@@ -8,6 +8,7 @@ import '@podcast/ui/motion.css';
 import '@podcast/themes/all.css';
 import { getSite } from '@/lib/api';
 import { siteName } from '@/lib/seo';
+import { AnalyticsTracker } from '@/components/AnalyticsTracker';
 import { Providers } from './providers';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,7 +36,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = getTheme(site.theme.key);
   const fonts = googleFontsHref(site.theme_config);
   const vars = themeCssVars(site.theme_config) as CSSProperties;
-  const mode = site.theme_config.mode ?? 'light';
+  const isDarkSite = site.theme.key === 'business' || site.tenant?.slug === 'podcastdistribution' || (site.primary_domain && site.primary_domain.includes('podcastdistribution'));
+  const mode = site.theme_config.mode ?? (isDarkSite ? 'dark' : 'light');
   return (
     <html lang={site.tenant.language || 'en'} data-theme={theme.key} style={{ colorScheme: mode === 'dark' ? 'dark' : 'light' }}>
       <head>
@@ -49,6 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         )}
       </head>
       <body>
+        <AnalyticsTracker />
         <Providers>
           <div className={`pe-root t-${theme.key}`} style={vars} data-mode={mode}>
             <SkipLink />

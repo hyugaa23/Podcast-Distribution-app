@@ -8,7 +8,7 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, categoryHref, collectionHref, episodeHref, episodeLabel, formatDate, hostHref,
   plural, podcastHref,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { TechPlayer } from './Player';
 
 /* ---------- mono formatting helpers ---------- */
@@ -90,7 +90,7 @@ function Layout({ site, children }: LayoutProps) {
             {site.branding.tagline && <p className="tk-foot__tag">{site.branding.tagline}</p>}
           </div>
           <SocialLinks links={site.branding.social_links} className="tk-foot__social" />
-          <p className="tk-foot__legal"><span className="tk-dot" aria-hidden="true" /> {footerText(site)}</p>
+          <p className="tk-foot__legal"><span className="tk-dot" aria-hidden="true" /> {footerText(site)}<PoweredBy site={site} /></p>
         </div>
       </footer>
       <TechPlayer site={site} />

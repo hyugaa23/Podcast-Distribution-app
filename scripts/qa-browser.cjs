@@ -18,7 +18,7 @@ const episode = { id: 1, podcast_id: 1, title: 'QA draft', slug: 'qa-draft', epi
       const data = path === '/api/auth/refresh' ? session : path === '/api/tenants' ? [] : path === '/api/notifications' ? { items: [], unread: 0 } : null;
       await route.fulfill({ status: data === null ? 503 : 200, json: data === null ? { error: { code: 'qa_unavailable', message: 'QA simulated backend unavailable' } } : { data } });
     });
-    const routes = ['/', '/analytics', '/podcasts', '/podcasts/new', '/podcasts/1', '/episodes', '/episodes/new', '/episodes/1', '/hosts', '/collections', '/categories', '/imports', '/distribution', '/distribution/platforms', '/distribution/1', '/distribution/1/wizard', '/rss-health', '/tenants', '/tenants/new', '/tenants/1', '/domains', '/redirects', '/users', '/api-keys', '/webhooks', '/audit', '/system', '/account'];
+    const routes = ['/', '/analytics', '/podcasts', '/podcasts/new', '/podcasts/1', '/episodes', '/episodes/new', '/episodes/1', '/hosts', '/collections', '/categories', '/imports', '/distribution', '/distribution/platforms', '/distribution/1', '/distribution/1/wizard', '/rss-health', '/tenants', '/tenants/new', '/tenants/1', '/domains', '/redirects', '/billing', '/leads', '/users', '/api-keys', '/webhooks', '/audit', '/system', '/account'];
     for (const route of routes) {
       await page.goto(base + route);
       await page.waitForTimeout(350);

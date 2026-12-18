@@ -35,7 +35,7 @@ export default function DomainsPage() {
   return (
     <>
       <PageHeader title="Domains" subtitle="Connect domains to websites, verify ownership and monitor DNS & SSL" />
-      {isSuper && <div style={{ marginBottom: 16 }}><AddDomainForm tenants={tenants} tenantId={scopeTenantId ?? undefined} onAdded={reload} /></div>}
+      {(isSuper || scopeTenantId) && <div style={{ marginBottom: 16 }}><AddDomainForm tenants={tenants} tenantId={scopeTenantId ?? undefined} onAdded={reload} /></div>}
       <Card title={`All domains${data ? ` (${data.length})` : ''}`} actions={
         <label className="nw-search"><span className="sr-only">Search domains</span>
           <input className="input" type="search" placeholder="Search domain or site…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -47,7 +47,6 @@ export default function DomainsPage() {
           <DomainsTable domains={rows} tenants={tenants} isSuper={isSuper} reload={reload}
             cnameTarget={env.data?.platform_cname_target} platformIps={env.data?.platform_ips} />
         )}
-        {!isSuper && <p className="hint" style={{ marginTop: 10 }}>Contact a super admin to add, move or remove domains.</p>}
       </Card>
     </>
   );

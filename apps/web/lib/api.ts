@@ -4,7 +4,7 @@ import { cache } from 'react';
 import { headers } from 'next/headers';
 import { registerImageVariants, type ImageVariants } from '@podcast/ui';
 import type {
-  CategoryPageData, CategorySummary, Collection, Episode, EpisodePageData, HomeData, HostPageData, HostRef, ListMeta, Podcast,
+  Article, CategoryPageData, CategorySummary, Collection, Episode, EpisodePageData, HomeData, HostPageData, HostRef, ListMeta, Podcast,
   PodcastPageData, SearchResults, Site,
 } from '@podcast/types';
 
@@ -64,6 +64,10 @@ export async function listHosts() {
 export async function listCollections() {
   return (await request<Collection[]>('/collections')).data;
 }
+export async function listArticles(tag?: string) {
+  return (await request<Article[]>(`/articles${tag ? `?tag=${encodeURIComponent(tag)}` : ''}`)).data;
+}
+export const getArticle = cache(async (slug: string) => (await request<Article>(`/articles/${encodeURIComponent(slug)}`)).data);
 export async function getTag(slug: string) {
   return (await request<{ tag: { name: string; slug: string }; podcasts: Podcast[]; episodes: Episode[] }>(`/tags/${encodeURIComponent(slug)}`)).data;
 }

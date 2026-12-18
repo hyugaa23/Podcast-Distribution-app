@@ -107,9 +107,10 @@ function Master({ d }: { d: MasterDash }) {
 function SetupChecklist({ s }: { s: Record<string, number> }) {
   const steps = [
     { done: s.podcasts > 0, label: 'Create your first podcast', href: '/podcasts/new' },
-    { done: s.episodes > 0, label: 'Publish an episode', href: '/episodes/new' },
-    { done: s.platforms > 0, label: 'Submit to at least one platform', href: '/distribution' },
-    { done: s.plays > 0, label: 'Get your first listen', href: '/analytics' },
+    { done: s.episodes > 0, label: 'Publish your first episode', href: '/episodes/new' },
+    { done: (s.domains ?? 0) > 0, label: 'Connect your custom domain', href: '/domains' },
+    { done: s.platforms > 0, label: 'Submit to directories (Spotify, Apple)', href: '/distribution' },
+    { done: s.plays > 0, label: 'Monitor first listens & analytics', href: '/analytics' },
   ];
   const completed = steps.filter((s) => s.done).length;
   if (completed === steps.length) return null;

@@ -430,9 +430,14 @@ func (s *Server) forgotPassword(w http.ResponseWriter, r *http.Request) {
 		writeData(w, map[string]string{"message": "If that email exists, a reset link has been generated."})
 		return
 	}
-	resetURL := fmt.Sprintf("/reset-password?token=%s", token)
-	s.App.SysLog(r.Context(), "info", "auth", fmt.Sprintf("Password reset requested for %s", email), resetURL, nil)
-	s.App.Log.Info("password reset token generated", "email", email, "url", resetURL)
+	fullResetURL := fmt.Sprintf("%s/reset-password?token=%s", s.App.Cfg.AppURL, token)
+	s.App.SysLog(r.Context(), "info", "auth", fmt.Sprintf("Password reset requested for %s", email), fullResetURL, nil)
+	s.App.Log.Info("password reset token generated", "email", email, "url", fullResetURL)
+	if s.App.Email != nil {
+		if err := s.App.Email.SendPasswordReset(r.Context(), email, fullResetURL); err != nil {
+			s.App.Log.Error("failed to dispatch password reset email", "email", email, "err", err)
+		}
+	}
 	writeData(w, map[string]string{"message": "If that email exists, a reset link has been generated."})
 }
 

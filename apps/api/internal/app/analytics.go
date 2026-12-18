@@ -37,9 +37,20 @@ func (a *App) RecordEvent(ctx context.Context, ec EventContext, in EventInput) e
 	if !AnalyticsEventTypes[in.Type] {
 		return fmt.Errorf("unknown event type")
 	}
+	if util.IsIABBot(ec.UserAgent) {
+		return nil // Discard bot crawler traffic per IAB v2.1
+	}
 	device, browser, os := util.ParseUA(ec.UserAgent)
 	if device == "Bot" {
 		return nil
+	}
+	// IAB v2.1 compliance: Deduplicate repeated PLAY and DOWNLOAD within 60s for the same IP + episode
+	if (in.Type == "PLAY" || in.Type == "DOWNLOAD") && in.EpisodeID > 0 {
+		dedupKey := fmt.Sprintf("dedup:play:%d:%d:%s", ec.TenantID, in.EpisodeID, ec.IP)
+		if _, exists := a.Cache.GetBytes(ctx, dedupKey); exists {
+			return nil // Deduplicated within 60s window
+		}
+		a.Cache.SetBytes(ctx, dedupKey, []byte("1"), 60*time.Second)
 	}
 	var podcastID, episodeID *int64
 	if in.EpisodeID > 0 {

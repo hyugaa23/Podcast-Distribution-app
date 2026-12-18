@@ -626,6 +626,14 @@ func (s *Server) analyticsSummary(w http.ResponseWriter, r *http.Request) {
 	writeData(w, sum)
 }
 
+func (s *Server) podcastAnalytics(w http.ResponseWriter, r *http.Request) {
+	id := idParam(r, "id")
+	q := r.URL.Query()
+	q.Set("podcast_id", strconv.FormatInt(id, 10))
+	r.URL.RawQuery = q.Encode()
+	s.analyticsSummary(w, r)
+}
+
 func (s *Server) analyticsEpisodes(w http.ResponseWriter, r *http.Request) {
 	p := principal(r)
 	from, to := analyticsRange(r)
@@ -1398,13 +1406,14 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	var tenantName string
 	s.App.DB.QueryRow(ctx, `SELECT name FROM tenants WHERE id=$1`, tid).Scan(&tenantName)
 	stats := map[string]int64{}
-	var podcasts, episodes, plays, platforms int64
+	var podcasts, episodes, plays, platforms, domains int64
 	s.App.DB.QueryRow(ctx, `SELECT count(*) FROM tenant_podcast_ids($1)`, tid).Scan(&podcasts)
 	s.App.DB.QueryRow(ctx, `SELECT count(*) FROM episodes WHERE podcast_id IN (SELECT podcast_id FROM tenant_podcast_ids($1))`, tid).Scan(&episodes)
 	s.App.DB.QueryRow(ctx, `SELECT COALESCE(sum(events),0) FROM analytics_daily WHERE tenant_id=$1 AND event_type='PLAY'`, tid).Scan(&plays)
 	s.App.DB.QueryRow(ctx, `SELECT count(DISTINCT platform_id) FROM podcast_distributions WHERE status='LIVE'
 		AND podcast_id IN (SELECT podcast_id FROM tenant_podcast_ids($1))`, tid).Scan(&platforms)
-	stats["podcasts"], stats["episodes"], stats["plays"], stats["platforms"] = podcasts, episodes, plays, platforms
+	s.App.DB.QueryRow(ctx, `SELECT count(*) FROM domains WHERE tenant_id=$1`, tid).Scan(&domains)
+	stats["podcasts"], stats["episodes"], stats["plays"], stats["platforms"], stats["domains"] = podcasts, episodes, plays, platforms, domains
 
 	type platformLive struct {
 		Name  string `json:"name"`

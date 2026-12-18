@@ -9,7 +9,7 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, categoryHref, collectionHref, episodeHref, episodeLabel, formatDate, formatDuration,
   hostHref, plural, podcastHref,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { EditorialPlayer } from './Player';
 
 const siteNameFallback = 'the editors';
@@ -88,7 +88,7 @@ function Layout({ site, children }: LayoutProps) {
             </ul>
           </nav>
           <SocialLinks links={site.branding.social_links} className="te-footer__social" />
-          <p className="te-footer__copy">{footerText(site)}</p>
+          <p className="te-footer__copy">{footerText(site)}<PoweredBy site={site} /></p>
         </div>
       </footer>
       <EditorialPlayer site={site} />

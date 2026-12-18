@@ -15,6 +15,8 @@ function isLocal(d: string) {
 export function DomainInstructions({ d, cnameTarget, platformIps }: { d: Domain; cnameTarget?: string; platformIps?: string[] | null }) {
   const apex = d.domain.split('.').length === 2;
   const txtName = `_podcast-verify.${d.domain}`;
+  const effectiveCname = cnameTarget || 'podcastdistribution.net';
+  const effectiveIps = (platformIps && platformIps.length > 0) ? platformIps : ['43.156.240.174'];
   return (
     <div className="stack" style={{ gap: 12 }}>
       {isLocal(d.domain) && <p className="alert alert--info">Local development domain (*.localhost) — resolves automatically, no DNS needed.</p>}
@@ -22,22 +24,35 @@ export function DomainInstructions({ d, cnameTarget, platformIps }: { d: Domain;
         <h3 className="nw-h3">1. Point DNS to the platform</h3>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Type</th><th>Name</th><th>Value</th><th /></tr></thead>
+            <thead><tr><th>Type</th><th>Host / Name</th><th>Points To / Value</th><th /></tr></thead>
             <tbody>
               {apex ? (
-                (platformIps?.length ? platformIps : ['<platform IP address>']).map((ip) => (
-                  <tr key={ip}><td>A</td><td className="mono">{d.domain} (@)</td><td className="mono">{ip}</td><td>{!ip.startsWith('<') && <CopyButton text={ip} />}</td></tr>
+                effectiveIps.map((ip) => (
+                  <tr key={ip}>
+                    <td><span className="badge badge--blue">A</span></td>
+                    <td className="mono">@ ({d.domain})</td>
+                    <td className="mono">{ip}</td>
+                    <td><CopyButton text={ip} /></td>
+                  </tr>
                 ))
               ) : (
-                <tr><td>CNAME</td><td className="mono">{d.domain}</td><td className="mono">{cnameTarget || '<platform hostname>'}</td><td>{cnameTarget && <CopyButton text={cnameTarget} />}</td></tr>
+                <tr>
+                  <td><span className="badge badge--blue">CNAME</span></td>
+                  <td className="mono">{d.domain}</td>
+                  <td className="mono">{effectiveCname}</td>
+                  <td><CopyButton text={effectiveCname} /></td>
+                </tr>
               )}
             </tbody>
           </table>
         </div>
-        <p className="hint" style={{ marginTop: 6 }}>
-          Root domains (podcast.com) use an <strong>A</strong> record (or ALIAS/ANAME); subdomains (www.podcast.com, sub.example.com) use a <strong>CNAME</strong>.
-          {!cnameTarget && !platformIps?.length && ' The platform target is configured via PLATFORM_CNAME_TARGET / PLATFORM_IPS.'}
-        </p>
+        <div className="alert alert--info small" style={{ marginTop: 8 }}>
+          <strong>Quick Setup Tips for DNS Providers:</strong>
+          <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
+            <li><strong>Cloudflare:</strong> Set Proxy status to <em>DNS Only</em> (Grey Cloud) during initial verification.</li>
+            <li><strong>Namecheap / GoDaddy / Google:</strong> Set Host to <code>@</code> (or your subdomain) pointing to <code>{apex ? '43.156.240.174' : effectiveCname}</code>.</li>
+          </ul>
+        </div>
       </div>
       <div>
         <h3 className="nw-h3">2. Prove ownership (either method)</h3>
@@ -96,11 +111,11 @@ export function DomainsTable({ domains, tenants, isSuper, showTenant = true, rel
                   <div className="small muted">Added {fmtDate(d.created_at)}</div>
                 </td>
                 {showTenant && <td><a href={`/tenants/${d.tenant_id}`}>{d.tenant_name}</a></td>}
-                <td>{d.is_primary ? <span className="badge badge--blue">★ Primary</span> : isSuper ? (
+                <td>{d.is_primary ? <span className="badge badge--blue">★ Primary</span> : (isSuper || !showTenant) ? (
                   <Button size="sm" variant="ghost" disabled={busyId === d.id} onClick={() => act(d, () => put(`/domains/${d.id}`, { is_primary: true }), `${d.domain} is now primary`)}>Make primary</Button>
                 ) : <span className="muted">—</span>}</td>
                 <td>
-                  {isSuper && !d.is_primary ? (
+                  {(isSuper || !showTenant) && !d.is_primary ? (
                     <label className="check" style={{ margin: 0 }}>
                       <input type="checkbox" checked={d.redirect_to_primary} disabled={busyId === d.id}
                         onChange={(e) => act(d, () => put(`/domains/${d.id}`, { redirect_to_primary: e.target.checked }), 'Redirect updated')} />
@@ -119,17 +134,17 @@ export function DomainsTable({ domains, tenants, isSuper, showTenant = true, rel
                   <div className="row" style={{ flexWrap: 'nowrap' }}>
                     <Button size="sm" loading={busyId === d.id} onClick={() => act(d, () => post(`/domains/${d.id}/verify`), `Checked ${d.domain}`)}>Verify</Button>
                     <Button size="sm" variant="ghost" onClick={() => setHelp(d)}>Setup</Button>
-                    {isSuper && (
+                    {(isSuper || !showTenant) && (
                       <details className="nw-menu">
                         <summary className="btn btn--sm btn--ghost" aria-label={`More actions for ${d.domain}`}>⋯</summary>
                         <div className="nw-menu__panel">
-                          {d.verification_status !== 'VERIFIED' && (
+                          {isSuper && d.verification_status !== 'VERIFIED' && (
                             <button type="button" onClick={() => window.confirm(`Mark ${d.domain} as verified without a DNS check?`) && act(d, () => put(`/domains/${d.id}`, { verification_status: 'VERIFIED' }), 'Marked as verified')}>Mark verified</button>
                           )}
                           <button type="button" onClick={() => act(d, () => put(`/domains/${d.id}`, { status: d.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' }), d.status === 'ACTIVE' ? 'Domain disabled' : 'Domain activated')}>
                             {d.status === 'ACTIVE' ? 'Disable' : 'Activate'}
                           </button>
-                          <button type="button" onClick={() => { setAssign(d); setAssignTo(d.tenant_id); }}>Assign to site…</button>
+                          {isSuper && <button type="button" onClick={() => { setAssign(d); setAssignTo(d.tenant_id); }}>Assign to site…</button>}
                           <button type="button" className="danger" onClick={() => window.confirm(`Delete domain ${d.domain}? Visitors will no longer reach the site through it.`) && act(d, () => del(`/domains/${d.id}`), 'Domain deleted')}>Delete</button>
                         </div>
                       </details>

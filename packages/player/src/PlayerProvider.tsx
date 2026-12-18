@@ -113,7 +113,10 @@ export function PlayerProvider({ children, onEvent }: { children: ReactNode; onE
       }
       const requestedTrack = trackRef.current;
       a.play().catch((err) => {
-        if (err?.name !== 'AbortError' && trackRef.current === requestedTrack) setState((s) => ({ ...s, error: 'Playback failed. Please try again.', playing: false, buffering: false }));
+        // Ignore AbortError and NotAllowedError (browser autoplay restrictions before user gesture)
+        if (err?.name !== 'AbortError' && err?.name !== 'NotAllowedError' && trackRef.current === requestedTrack) {
+          setState((s) => ({ ...s, error: 'Playback failed. Please try again.', playing: false, buffering: false }));
+        }
       });
     },
     [state.rate, updateMediaSession],

@@ -75,3 +75,60 @@ test('corrupt player preferences cannot crash audio initialization', () => {
     assert.equal(prefs.rate, rate);
   }
 });
+
+test('RSS health checker blocks private/local SSRF hosts and scores valid feeds', async () => {
+  const rss = load('apps/web/app/api/rss-check/route.ts', {
+    URL,
+    Headers,
+    Request,
+    Response,
+    require: name => name === 'next/server' ? {
+      NextResponse: {
+        json: (body, init = {}) => new Response(JSON.stringify(body), { status: init.status || 200 }),
+      },
+    } : {},
+    fetch: async (url) => new Response(
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+        <channel>
+          <title>QA Show</title>
+          <description>QA Podcast Description</description>
+          <language>en-us</language>
+          <itunes:author>QA Host</itunes:author>
+          <itunes:explicit>false</itunes:explicit>
+          <itunes:image href="https://example.com/art.jpg"/>
+          <itunes:category text="Business"/>
+          <itunes:owner><itunes:email>host@example.com</itunes:email></itunes:owner>
+          <item>
+            <title>Episode 1</title>
+            <guid>ep-1</guid>
+            <itunes:duration>1800</itunes:duration>
+            <enclosure url="https://example.com/ep1.mp3" type="audio/mpeg" length="12345"/>
+          </item>
+        </channel>
+      </rss>`,
+      { status: 200, headers: { 'content-type': 'application/rss+xml' } },
+    ),
+  });
+
+  for (const blocked of ['http://localhost:8080/feed.xml', 'http://127.0.0.1/feed.xml', 'http://192.168.1.10/feed.xml', 'http://169.254.169.254/latest/meta-data']) {
+    const res = await rss.POST(new Request('https://podcastdistribution.net/api/rss-check', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: blocked }),
+    }));
+    assert.equal(res.status, 400, `Expected ${blocked} to be rejected`);
+  }
+
+  const okRes = await rss.POST(new Request('https://podcastdistribution.net/api/rss-check', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ url: 'https://example.com/feed.xml' }),
+  }));
+  const payload = await okRes.json();
+  assert.equal(okRes.status, 200);
+  assert.equal(payload.data.show.title, 'QA Show');
+  assert.equal(payload.data.show.episode_count, 1);
+  assert.equal(payload.data.directories.apple, true);
+  assert.equal(payload.data.directories.spotify, true);
+});

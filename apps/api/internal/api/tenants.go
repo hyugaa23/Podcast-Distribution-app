@@ -565,6 +565,17 @@ func (s *Server) createDomain(w http.ResponseWriter, r *http.Request) {
 		badRequest(w, err.Error())
 		return
 	}
+	p := principal(r)
+	if p == nil {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "Authentication required")
+		return
+	}
+	if p.Role != authn.RoleSuperAdmin {
+		if p.TenantID == nil || *p.TenantID != in.TenantID {
+			forbidden(w)
+			return
+		}
+	}
 	d := util.NormalizeHost(strings.TrimPrefix(strings.TrimPrefix(in.Domain, "https://"), "http://"))
 	if !util.ValidDomain(d) {
 		badRequest(w, "Invalid domain. Use formats like podcast.com, www.podcast.com or sub.example.com")
@@ -656,6 +667,17 @@ func (s *Server) deleteDomain(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.serverError(w, r, err)
 		return
+	}
+	p := principal(r)
+	if p == nil {
+		writeError(w, http.StatusUnauthorized, "unauthorized", "Authentication required")
+		return
+	}
+	if p.Role != authn.RoleSuperAdmin {
+		if p.TenantID == nil || *p.TenantID != dom.TenantID {
+			forbidden(w)
+			return
+		}
 	}
 	s.App.DB.Exec(r.Context(), `DELETE FROM domains WHERE id=$1`, id)
 	if dom.IsPrimary {

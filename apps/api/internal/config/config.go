@@ -59,6 +59,16 @@ type Config struct {
 	TranscriptionKey   string
 	TranscriptionModel string
 
+	EmailProvider    string
+	EmailFromAddress string
+	EmailFromName    string
+	ResendAPIKey     string
+	SMTPHost         string
+	SMTPPort         string
+	SMTPUser         string
+	SMTPPass         string
+	SMTPTLS          bool
+
 	SeedAdminEmail    string
 	SeedAdminPassword string
 
@@ -119,6 +129,16 @@ func Load() *Config {
 		TranscriptionURL:   get("TRANSCRIPTION_API_URL", ""),
 		TranscriptionKey:   get("TRANSCRIPTION_API_KEY", ""),
 		TranscriptionModel: get("TRANSCRIPTION_MODEL", "whisper-1"),
+
+		EmailProvider:    get("EMAIL_PROVIDER", "auto"),
+		EmailFromAddress: get("EMAIL_FROM_ADDRESS", "no-reply@podcastdistribution.net"),
+		EmailFromName:    get("EMAIL_FROM_NAME", "Podcast Engine"),
+		ResendAPIKey:     get("RESEND_API_KEY", ""),
+		SMTPHost:         get("SMTP_HOST", ""),
+		SMTPPort:         get("SMTP_PORT", "587"),
+		SMTPUser:         get("SMTP_USER", ""),
+		SMTPPass:         get("SMTP_PASS", ""),
+		SMTPTLS:          getBool("SMTP_TLS", true),
 
 		SeedAdminEmail:    get("SEED_ADMIN_EMAIL", "admin@example.com"),
 		SeedAdminPassword: get("SEED_ADMIN_PASSWORD", ""),

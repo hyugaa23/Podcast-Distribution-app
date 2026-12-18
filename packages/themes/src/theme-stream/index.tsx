@@ -7,10 +7,10 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, episodeHref, episodeLabel, formatDate, formatDuration, hostHref, plural, podcastHref,
   categoryHref, collectionHref,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { StreamPlayer } from './Player';
 
-const NAV_ICON: Record<string, string> = { home: '⌂', podcasts: '◎', episodes: '▶', categories: '▦', hosts: '☺', collections: '★', about: 'ⓘ', search: '⌕', custom: '↗' };
+const NAV_ICON: Record<string, string> = { home: '⌂', podcasts: '◎', episodes: '▶', categories: '▦', hosts: '●', collections: '★', about: 'ⓘ', search: '⌕', custom: '↗' };
 
 function Layout({ site, children }: LayoutProps) {
   return (
@@ -49,7 +49,7 @@ function Layout({ site, children }: LayoutProps) {
         </header>
         <main id="main">{children}</main>
         <footer className="ts-footer">
-          <p>{footerText(site)}</p>
+          <p>{footerText(site)}<PoweredBy site={site} /></p>
           {site.branding.tagline && <p className="ts-muted">{site.branding.tagline}</p>}
         </footer>
       </div>

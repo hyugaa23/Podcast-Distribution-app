@@ -9,7 +9,7 @@ import {
   SocialLinks, SubscribeButton, TagList, Transcript, categoryHref, collectionHref, episodeHref, episodeLabel, formatDate, formatDuration,
   hostHref, plural, podcastHref,
 } from '@podcast/ui';
-import { enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
+import { PoweredBy, enabledSections, footerText, navItems, sectionEpisodes, sectionPodcasts, sectionTitle, siteName } from '../shared';
 import { EntertainmentPlayer } from './Player';
 
 /** Three-colour cycle used to make cards/tiles loud and varied. */
@@ -49,7 +49,7 @@ function Layout({ site, children }: LayoutProps) {
           <p className="tx-foot__name" aria-hidden="true">{name}</p>
           {site.branding.tagline && <p className="tx-foot__tag">{site.branding.tagline}</p>}
           <SocialLinks links={site.branding.social_links} className="tx-foot__social" />
-          <p className="tx-foot__legal">{footerText(site)}</p>
+          <p className="tx-foot__legal">{footerText(site)}<PoweredBy site={site} /></p>
         </div>
       </footer>
       <EntertainmentPlayer site={site} />

@@ -25,6 +25,8 @@ const NAV: NavGroup[] = [
   { title: 'Content', items: [
     { href: '/podcasts', label: 'Podcasts', icon: 'podcasts' },
     { href: '/episodes', label: 'Episodes', icon: 'episodes' },
+    { href: '/studio', label: 'Media Studio', icon: 'episodes', roles: EDITORS },
+    { href: '/blog', label: 'Blog', icon: 'blog', roles: EDITORS },
     { href: '/hosts', label: 'Hosts', icon: 'hosts' },
     { href: '/collections', label: 'Collections', icon: 'collections', roles: EDITORS },
     { href: '/categories', label: 'Categories', icon: 'categories', superOnly: true },
@@ -39,8 +41,11 @@ const NAV: NavGroup[] = [
     { href: '/tenants', label: 'Websites', icon: 'websites', roles: ADMINS },
     { href: '/domains', label: 'Domains', icon: 'domains', roles: ADMINS },
     { href: '/redirects', label: 'Redirects', icon: 'redirects', roles: ADMINS },
+    { href: '/billing', label: 'Billing & Plan', icon: 'keys', roles: ADMINS },
   ] },
   { title: 'Administration', items: [
+    { href: '/leads', label: 'Beta Leads', icon: 'users', superOnly: true },
+    { href: '/feedback', label: 'Bug & Requests', icon: 'audit', roles: ADMINS },
     { href: '/users', label: 'Users', icon: 'users', roles: ADMINS },
     { href: '/api-keys', label: 'API Keys', icon: 'keys', roles: ADMINS },
     { href: '/webhooks', label: 'Webhooks', icon: 'webhooks', roles: ADMINS },
@@ -106,12 +111,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [navOpen, setNavOpen] = useState(false);
 
+  const isPublic = pathname === '/login' || pathname === '/forgot-password' || pathname === '/reset-password';
+
   useEffect(() => {
-    if (ready && !user && pathname !== '/login') router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [ready, user, pathname, router]);
+    if (ready && !user && !isPublic) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [ready, user, pathname, router, isPublic]);
   useEffect(() => setNavOpen(false), [pathname]);
 
-  if (pathname === '/login') return <>{children}</>;
+  if (isPublic) return <>{children}</>;
   if (!ready || !user) return <div className="boot"><Spinner /></div>;
 
   const isSuper = user.role === 'SUPER_ADMIN';
@@ -123,7 +130,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className={cx('shell', navOpen && 'nav-open')}>
       <Link className="skip" href="#content">Skip to content</Link>
       <aside className="side">
-        <div className="side__brand" style={{ flexDirection: 'column', alignItems: 'center', gap: 4, padding: '4px 8px' }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="https://api.podcastdistribution.net/media/images/logo-podcast-engine.png" alt="Podcast Engine" style={{ width: '100%', maxWidth: 200, height: 'auto' }} /><small style={{ opacity: 0.6, fontSize: 11 }}>{isSuper ? 'Master Admin' : myTenant?.name ?? 'Tenant Admin'}</small></div>
+        <div className="side__brand" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px' }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="https://api.podcastdistribution.net/media/images/icon-podcast-engine.png" alt="" style={{ height: 26, width: 'auto', flexShrink: 0 }} />{/* eslint-disable-next-line @next/next/no-img-element */}<img src="https://api.podcastdistribution.net/media/images/wordmark-podcast-engine-white.png" alt="Podcast Engine" style={{ height: 18, width: 'auto', flexShrink: 0 }} /></div>
         <nav aria-label="Admin">
           {NAV.map((g) => {
             const items = g.items.filter(visible);
@@ -149,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="sr-only">Tenant scope</span>
               <select value={scopeTenantId ?? ''} onChange={(e) => { setScopeTenantId(e.target.value ? Number(e.target.value) : null); router.refresh(); }}>
                 <option value="">All Network</option>
-                {tenants.map((t) => <option key={t.id} value={t.id}>{t.is_demo ? '[Demo] ' : ''}{t.name} — {t.primary_domain || t.slug}</option>)}
+                {tenants.map((t) => <option key={t.id} value={t.id}>{(t as any).is_demo ? '[Demo] ' : ''}{t.name} — {t.primary_domain || t.slug}</option>)}
               </select>
             </label>
           ) : (

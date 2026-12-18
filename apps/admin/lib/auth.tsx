@@ -53,10 +53,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => applySession(null))
       .finally(() => setReady(true));
-    return onSessionExpired(() => {
+
+    // Proactive background session refresh every 4 minutes while tab is open
+    const interval = setInterval(() => {
+      refreshSession()
+        .then((d) => {
+          if (d) applySession(d);
+        })
+        .catch(() => {});
+    }, 4 * 60 * 1000);
+
+    const cleanupExpired = onSessionExpired(() => {
       setAccessToken(null);
       setUser(null);
     });
+
+    return () => {
+      clearInterval(interval);
+      cleanupExpired();
+    };
   }, [applySession, reloadTenants]);
 
   const login = useCallback(async (email: string, password: string) => {
